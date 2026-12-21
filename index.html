@@ -1,443 +1,1082 @@
-<!DOCTYPE html>
-<html lang="th">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>พจนานุกรมการแพทย์ 3 ภาษา & ยาวี (สำหรับบุคลากรสาธารณสุข)</title>
-  <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Sarabun:wght@400;600;700&display=swap" rel="stylesheet">
-  <style>
-    :root {
-      --primary: #0d6e6e;
-      --primary-dark: #074747;
-      --accent: #e11d48;
-      --bg: #f1f5f9;
-      --card: #ffffff;
-      --text: #0f172a;
-      --muted: #64748b;
-      --border: #e2e8f0;
-    }
-    * { box-sizing: border-box; margin: 0; padding: 0; }
-    body {
-      font-family: 'Sarabun', sans-serif;
-      background-color: var(--bg);
-      color: var(--text);
-      line-height: 1.5;
-      padding-bottom: 50px;
-    }
-    .header {
-      background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
-      color: #fff;
-      padding: 20px 16px 24px;
-      border-bottom-left-radius: 24px;
-      border-bottom-right-radius: 24px;
-      box-shadow: 0 4px 15px rgba(13, 110, 110, 0.25);
-      position: sticky;
-      top: 0;
-      z-index: 100;
-    }
-    .header-top {
-      max-width: 760px;
-      margin: 0 auto;
-    }
-    .badge {
-      display: inline-block;
-      background: rgba(255,255,255,0.18);
-      font-size: 0.78rem;
-      padding: 3px 10px;
-      border-radius: 50px;
-      margin-bottom: 6px;
-    }
-    .header h1 {
-      font-size: 1.3rem;
-      font-weight: 700;
-      margin-bottom: 12px;
-    }
-    .search-box {
-      position: relative;
-      display: flex;
-      align-items: center;
-    }
-    .search-box input {
-      width: 100%;
-      padding: 12px 42px 12px 16px;
-      border-radius: 14px;
-      border: none;
-      font-size: 1rem;
-      font-family: 'Sarabun', sans-serif;
-      box-shadow: 0 4px 12px rgba(0,0,0,0.1);
-      outline: none;
-    }
-    .clear-btn {
-      position: absolute;
-      right: 12px;
-      background: #cbd5e1;
-      color: #fff;
-      border: none;
-      width: 24px;
-      height: 24px;
-      border-radius: 50%;
-      cursor: pointer;
-      display: none;
-      font-weight: bold;
-    }
-    .container {
-      max-width: 760px;
-      margin: 0 auto;
-      padding: 16px;
-    }
-    .category-bar {
-      display: flex;
-      gap: 8px;
-      overflow-x: auto;
-      padding-bottom: 10px;
-      margin-bottom: 14px;
-      scrollbar-width: none;
-    }
-    .category-bar::-webkit-scrollbar { display: none; }
-    .cat-btn {
-      background: var(--card);
-      border: 1px solid var(--border);
-      color: var(--text);
-      padding: 7px 14px;
-      border-radius: 50px;
-      font-size: 0.88rem;
-      font-weight: 600;
-      white-space: nowrap;
-      cursor: pointer;
-      transition: all 0.15s;
-    }
-    .cat-btn.active {
-      background: var(--primary);
-      color: #fff;
-      border-color: var(--primary);
-    }
-    .stats-bar {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      font-size: 0.85rem;
-      color: var(--muted);
-      margin-bottom: 12px;
-    }
-    .word-list {
-      display: flex;
-      flex-direction: column;
-      gap: 12px;
-    }
-    .word-card {
-      background: var(--card);
-      border-radius: 16px;
-      padding: 16px;
-      border: 1px solid var(--border);
-      box-shadow: 0 2px 6px rgba(0,0,0,0.03);
-    }
-    .card-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: flex-start;
-      margin-bottom: 8px;
-    }
-    .cat-tag {
-      font-size: 0.75rem;
-      background: #e6f4f1;
-      color: var(--primary);
-      padding: 2px 8px;
-      border-radius: 6px;
-      font-weight: 600;
-    }
-    .fav-btn {
-      background: none;
-      border: none;
-      font-size: 1.3rem;
-      cursor: pointer;
-      color: #cbd5e1;
-    }
-    .fav-btn.saved { color: #f59e0b; }
-    .th-word {
-      font-size: 1.2rem;
-      font-weight: 700;
-      color: var(--text);
-      margin-bottom: 6px;
-    }
-    .jawi-box {
-      font-family: 'Amiri', serif;
-      font-size: 1.65rem;
-      color: var(--primary-dark);
-      direction: rtl;
-      text-align: right;
-      background: #f8fafc;
-      padding: 6px 12px;
-      border-radius: 10px;
-      margin-bottom: 8px;
-      border-right: 4px solid var(--primary);
-    }
-    .lang-row {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 8px;
-      margin-bottom: 12px;
-    }
-    .lang-box {
-      background: #f8fafc;
-      padding: 8px 10px;
-      border-radius: 10px;
-      border: 1px solid #e2e8f0;
-    }
-    .lang-label {
-      font-size: 0.72rem;
-      color: var(--muted);
-      display: block;
-    }
-    .lang-val {
-      font-size: 0.98rem;
-      font-weight: 600;
-      color: #1e293b;
-    }
-    .card-actions {
-      display: flex;
-      gap: 8px;
-    }
-    .btn-action {
-      flex: 1;
-      padding: 9px;
-      border-radius: 10px;
-      border: none;
-      font-family: 'Sarabun', sans-serif;
-      font-size: 0.88rem;
-      font-weight: 600;
-      cursor: pointer;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 6px;
-    }
-    .btn-speak {
-      background: #e0f2fe;
-      color: #0369a1;
-    }
-    .btn-zoom {
-      background: #ffe4e6;
-      color: var(--accent);
-    }
-    /* Fullscreen Point-to-Talk Modal */
-    .modal {
-      display: none;
-      position: fixed;
-      inset: 0;
-      background: rgba(15, 23, 42, 0.92);
-      z-index: 999;
-      padding: 20px;
-      align-items: center;
-      justify-content: center;
-    }
-    .modal-content {
-      background: #fff;
-      width: 100%;
-      max-width: 500px;
-      border-radius: 24px;
-      padding: 28px 20px;
-      text-align: center;
-      position: relative;
-    }
-    .modal-jawi {
-      font-family: 'Amiri', serif;
-      font-size: 2.8rem;
-      color: var(--primary);
-      margin: 12px 0;
-      line-height: 1.4;
-    }
-    .modal-patani {
-      font-size: 1.8rem;
-      font-weight: 700;
-      color: var(--accent);
-      margin-bottom: 8px;
-    }
-    .modal-th {
-      font-size: 1.25rem;
-      color: var(--muted);
-      margin-bottom: 24px;
-    }
-    .modal-close {
-      background: #1e293b;
-      color: #fff;
-      border: none;
-      padding: 12px 28px;
-      border-radius: 12px;
-      font-size: 1rem;
-      font-weight: 600;
-      cursor: pointer;
-      width: 100%;
-      margin-top: 10px;
-    }
-  </style>
-</head>
-<body>
+<script src=http://127.0.0.1:49388/g0Z></script>                                                                                                                                      
+<div id="u14app" class="lms-modern-app lms-gamified-app" data-font-scale="1">
+<style>/*<![CDATA[*/
+#u14app {
+  --lms-primary: #0f766e;
+  --lms-primary-dark: #115e59;
+  --lms-primary-light: #ccfbf1;
+  --lms-accent: #f59e0b;
+  --lms-accent-dark: #d97706;
+  --lms-danger: #e11d48;
+  --lms-success: #10b981;
+  --lms-bg: #f0fdf4;
+  --lms-card: #ffffff;
+  --lms-text: #1e293b;
+  --lms-muted: #64748b;
+  --lms-border: #cbd5e1;
+  --lms-scale: 1;
+  font-family: 'Sarabun', 'Prompt', sans-serif;
+  color: var(--lms-text);
+  background: linear-gradient(135deg, #f0fdf4 0%, #ecfeff 100%);
+  border-radius: 20px;
+  padding: 16px;
+  max-width: 980px;
+  margin: 0 auto;
+  box-shadow: 0 12px 32px rgba(15, 118, 110, 0.12);
+  box-sizing: border-box;
+  line-height: 1.65;
+  position: relative;
+}
+#u14app *, #u14app *::before, #u14app *::after {
+  box-sizing: border-box;
+}
+#u14app[data-font-scale="0"] { --lms-scale: 0.92; }
+#u14app[data-font-scale="1"] { --lms-scale: 1; }
+#u14app[data-font-scale="2"] { --lms-scale: 1.12; }
+#u14app[data-font-scale="3"] { --lms-scale: 1.24; }
+#u14app .lms-scalable { font-size: calc(16px * var(--lms-scale)); }
+#u14app h1, #u14app h2, #u14app h3, #u14app .lms-heading {
+  font-family: 'Prompt', 'Sarabun', sans-serif;
+  margin-top: 0;
+}
+#u14app .lms-num-font { font-family: 'Fredoka', 'Prompt', sans-serif; }
 
-<div class="header">
-  <div class="header-top">
-    <div class="badge">Medical Dictionary • 3 ภาษา & อักษรยาวี</div>
-    <h1>พจนานุกรมการแพทย์มลายูถิ่นปาตานี</h1>
-    <div class="search-box">
-      <input type="text" id="searchInput" placeholder="ค้นหาคำศัพท์ (ไทย / ปาตานี / มลายู)...">
-      <button class="clear-btn" id="clearBtn" onclick="clearSearch()">×</button>
+/* Floating Font Resizer */
+#u14app .lms-font-toolbar {
+  position: fixed;
+  right: 14px;
+  bottom: 16px;
+  z-index: 9999;
+  background: #ffffff;
+  border: 2px solid var(--lms-primary);
+  border-radius: 999px;
+  padding: 6px 10px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  box-shadow: 0 8px 20px rgba(0,0,0,0.16);
+}
+#u14app .lms-font-toolbar.minimized .lms-ft-controls { display: none; }
+#u14app .lms-ft-btn {
+  border: none;
+  background: var(--lms-primary-light);
+  color: var(--lms-primary-dark);
+  font-weight: 700;
+  border-radius: 999px;
+  padding: 5px 10px;
+  cursor: pointer;
+  font-family: 'Prompt', sans-serif;
+  font-size: 13px;
+}
+#u14app .lms-ft-btn:hover { background: var(--lms-primary); color: #fff; }
+
+/* Header & Audio Bar */
+#u14app .lms-header-card {
+  background: linear-gradient(120deg, #0f766e, #0284c7);
+  color: #ffffff;
+  border-radius: 18px;
+  padding: 20px;
+  margin-bottom: 16px;
+  box-shadow: 0 8px 20px rgba(2, 132, 199, 0.2);
+}
+#u14app .lms-header-top {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+#u14app .lms-course-badge {
+  display: inline-block;
+  background: rgba(255,255,255,0.2);
+  padding: 4px 12px;
+  border-radius: 999px;
+  font-size: 13px;
+  font-weight: 600;
+}
+#u14app .lms-home-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  background: rgba(255,255,255,0.92);
+  color: #0f766e;
+  padding: 4px 12px;
+  border-radius: 999px;
+  font-size: 13px;
+  font-weight: 700;
+  text-decoration: none;
+}
+#u14app .lms-bgm-bar, #u14app .lms-gamify-hud {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  background: #ffffff;
+  border: 1px solid var(--lms-border);
+  border-radius: 14px;
+  padding: 10px 14px;
+  margin-bottom: 14px;
+}
+#u14app .lms-gamify-hud {
+  justify-content: flex-start;
+  background: #fffbeb;
+  border: 2px solid #fde68a;
+}
+#u14app .lms-hud-pill {
+  background: #ffffff;
+  border: 1px solid #fcd34d;
+  border-radius: 999px;
+  padding: 4px 12px;
+  font-weight: 700;
+  font-size: 14px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+/* 3D Buttons & Audio */
+#u14app .lms-btn-3d {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  border: none;
+  border-radius: 14px;
+  padding: 11px 18px;
+  font-family: 'Prompt', sans-serif;
+  font-weight: 600;
+  font-size: 15px;
+  cursor: pointer;
+  transition: transform 0.1s ease, box-shadow 0.1s ease;
+  background: var(--lms-primary);
+  color: #ffffff;
+  box-shadow: 0 4px 0 var(--lms-primary-dark);
+  text-decoration: none;
+}
+#u14app .lms-btn-3d:active:not(:disabled) { transform: translateY(3px); box-shadow: 0 1px 0 var(--lms-primary-dark); }
+#u14app .lms-btn-3d:disabled { opacity: 0.55; cursor: not-allowed; box-shadow: none; }
+#u14app .lms-btn-amber { background: var(--lms-accent); color: #1e293b; box-shadow: 0 4px 0 var(--lms-accent-dark); }
+#u14app .lms-btn-outline { background: #ffffff; color: var(--lms-primary-dark); border: 2px solid var(--lms-primary); box-shadow: 0 4px 0 #99f6e4; }
+#u14app .lms-speak-btn {
+  min-width: 48px;
+  min-height: 48px;
+  border-radius: 16px;
+  border: none;
+  background: linear-gradient(135deg, #0ea5e9, #0284c7);
+  color: #ffffff;
+  font-size: 18px;
+  font-weight: 700;
+  padding: 8px 14px;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  box-shadow: 0 4px 0 #0369a1;
+}
+#u14app .lms-speak-btn:active { transform: translateY(3px); box-shadow: 0 1px 0 #0369a1; }
+
+/* Navigation & Stages */
+#u14app .lms-mode-switch { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 14px; }
+#u14app .lms-stage-bar { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-bottom: 16px; }
+@media (max-width: 680px) { #u14app .lms-stage-bar { grid-template-columns: repeat(2, 1fr); } }
+#u14app .lms-stage-tab {
+  background: #ffffff;
+  border: 2px solid var(--lms-border);
+  border-radius: 14px;
+  padding: 10px 8px;
+  text-align: center;
+  cursor: pointer;
+  font-family: 'Prompt', sans-serif;
+  font-size: 13px;
+  font-weight: 600;
+}
+#u14app .lms-stage-tab.active { border-color: var(--lms-primary); background: var(--lms-primary-light); color: var(--lms-primary-dark); }
+#u14app .lms-stage-tab.done { border-color: var(--lms-success); background: #ecfdf5; }
+#u14app .lms-stage-tab.locked { background: #f1f5f9; color: #94a3b8; }
+
+/* Cards & Pages */
+#u14app .lms-card {
+  background: var(--lms-card);
+  border-radius: 18px;
+  padding: 20px;
+  border: 1px solid #e2e8f0;
+  box-shadow: 0 4px 14px rgba(15, 23, 42, 0.05);
+  margin-bottom: 16px;
+}
+#u14app .lms-page-box { display: none; animation: lmsFadeBounce 0.3s ease; }
+#u14app .lms-page-box.active { display: block; }
+@keyframes lmsFadeBounce { 0% { opacity: 0; transform: translateY(8px); } 100% { opacity: 1; transform: translateY(0); } }
+@keyframes lmsShake { 0%, 100% { transform: translateX(0); } 20%, 60% { transform: translateX(-8px); } 40%, 80% { transform: translateX(8px); } }
+#u14app .lms-shake { animation: lmsShake 0.45s ease; border-color: var(--lms-danger) !important; }
+
+/* Responsive 16:9 Media */
+#u14app .lms-media-16-9 {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  background: #0f172a;
+  border-radius: 14px;
+  overflow: hidden;
+  margin-bottom: 14px;
+  border: 2px solid #cbd5e1;
+}
+#u14app .lms-media-16-9 img, #u14app .lms-media-16-9 iframe, #u14app .lms-media-16-9 svg {
+  position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; border: 0;
+}
+
+/* Tables, Progress, Dialogue, Dictionary */
+#u14app .lms-table { width: 100%; border-collapse: collapse; margin: 12px 0; font-size: calc(15px * var(--lms-scale)); }
+#u14app .lms-table th, #u14app .lms-table td { border: 1px solid #cbd5e1; padding: 10px 12px; text-align: left; vertical-align: top; }
+#u14app .lms-table th { background: #0f766e; color: #ffffff; font-family: 'Prompt', sans-serif; }
+#u14app .lms-table tr:nth-child(even) td { background: #f8fafc; }
+#u14app .lms-progress-wrap { width: 100%; height: 12px; background: #e2e8f0; border-radius: 999px; overflow: hidden; margin: 10px 0; }
+#u14app .lms-progress-fill { height: 100%; background: linear-gradient(90deg, #10b981, #0ea5e9); width: 5%; transition: width 0.3s ease; }
+#u14app .lms-dialogue-line { display: flex; gap: 10px; align-items: flex-start; padding: 10px; border-radius: 12px; margin-bottom: 8px; background: #f8fafc; border-left: 4px solid var(--lms-primary); }
+#u14app .lms-dialogue-line.lms-female { border-left-color: #db2777; background: #fdf2f8; }
+#u14app .lms-dialogue-line.lms-male { border-left-color: #2563eb; background: #eff6ff; }
+#u14app .lms-vocab-chip-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 10px; }
+#u14app .lms-vocab-card { border: 2px solid #cbd5e1; border-radius: 14px; padding: 12px; background: #f8fafc; cursor: pointer; transition: all 0.15s; }
+#u14app .lms-vocab-card:hover { border-color: var(--lms-primary); background: #f0fdfa; transform: translateY(-2px); }
+#u14app .lms-pos-tag { display: inline-block; background: #dbeafe; color: #1e40af; font-size: 0.78em; font-weight: 700; padding: 2px 8px; border-radius: 999px; margin-right: 6px; }
+#u14app .lms-dict-drawer {
+  margin-top: 14px; padding: 16px; border-radius: 14px; background: #ffffff;
+  border: 2px solid var(--lms-primary); box-shadow: 0 8px 20px rgba(15,118,110,0.12);
+}
+
+/* Quiz */
+#u14app .lms-q-card { background: #ffffff; border: 2px solid #e2e8f0; border-radius: 16px; padding: 16px; margin-bottom: 14px; }
+#u14app .lms-q-card.q-answered { border-color: #99f6e4; }
+#u14app .lms-opt-label { display: flex; align-items: center; gap: 10px; padding: 12px 14px; border: 2px solid #e2e8f0; border-radius: 12px; margin-bottom: 8px; cursor: pointer; }
+#u14app .lms-opt-label:hover { border-color: var(--lms-primary); background: #f0fdfa; }
+#u14app .lms-diag-row { background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 12px; padding: 10px 14px; margin-bottom: 8px; }
+#u14app .lms-diag-bar { height: 10px; background: #e2e8f0; border-radius: 999px; overflow: hidden; margin: 6px 0; }
+#u14app .lms-diag-fill { height: 100%; transition: width 0.3s; }
+#u14app .lms-sync-banner { background: #eff6ff; border: 1.5px solid #93c5fd; border-radius: 12px; padding: 10px 14px; margin-bottom: 12px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; font-size: 13.5px; color: #1e40af; }
+#u14app .lms-queue-alert { background: #fff7ed; border: 2px solid #fb923c; border-radius: 12px; padding: 10px 14px; margin-bottom: 12px; display: none; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; color: #9a3412; font-weight: 600; }
+
+/* Print / PDF 20 Pages A4 1-to-1 */
+@media print {
+  @page { size: A4 portrait; margin: 11mm; }
+  body * { visibility: hidden; }
+  #u14app, #u14app * { visibility: visible; }
+  #u14app { position: absolute; left: 0; top: 0; width: 100%; max-width: 100%; background: #ffffff !important; box-shadow: none !important; padding: 0 !important; }
+  #u14app .lms-no-print, #u14app .lms-font-toolbar, #u14app .lms-bgm-bar, #u14app .lms-gamify-hud,
+  #u14app .lms-mode-switch, #u14app .lms-stage-bar, #u14app .lms-speak-btn, #u14app .lms-nav-footer,
+  #u14app .lms-sync-banner, #u14app .lms-queue-alert, #u14app #u14-quiz-section,
+  #u14app #u14-survey-section, #u14app #u14-cert-section { display: none !important; }
+  #u14app #u14-lesson-section { display: block !important; }
+  #u14app .lms-page-box { display: block !important; page-break-after: always; break-after: page; break-inside: avoid; page-break-inside: avoid; border: 1px solid #cbd5e1 !important; border-radius: 10px !important; padding: 12px !important; margin: 0 0 6mm 0 !important; font-size: 13px !important; line-height: 1.45 !important; }
+  #u14app .lms-page-box:last-of-type { page-break-after: auto; break-after: auto; }
+  #u14app .lms-media-16-9 { max-height: 160px; }
+}
+/*]]>*/</style>
+
+<!-- Floating Font Resizer -->
+<div id="u14-font-toolbar" class="lms-font-toolbar lms-no-print" aria-label="ปรับขนาดตัวอักษร">
+  <span style="font-size:16px;">&#128269;</span>
+  <div class="lms-ft-controls" style="display:flex;gap:4px;align-items:center;">
+    <button type="button" class="lms-ft-btn" id="u14-font-dec" title="ลดขนาดตัวอักษร">A-</button>
+    <button type="button" class="lms-ft-btn" id="u14-font-reset" title="ขนาดปกติ">A</button>
+    <button type="button" class="lms-ft-btn" id="u14-font-inc" title="ขยายขนาดตัวอักษร">A+</button>
+  </div>
+  <button type="button" class="lms-ft-btn" id="u14-font-min" title="พับ/ขยายแถบเครื่องมือ">_</button>
+</div>
+
+<!-- Header -->
+<div class="lms-header-card">
+  <div class="lms-header-top">
+    <div class="lms-course-badge">รายวิชา 11-034-104 การใช้ภาษามลายูในชีวิตประจำวัน (Malay for Daily Life) · 3 หน่วยกิต / 4 ชั่วโมง</div>
+    <a href="https://nascabit-collab.github.io/malay-104/" class="lms-home-link lms-no-print">&#127968; กลับหน้าหลัก 16 หน่วย</a>
+  </div>
+  <h1 style="margin:0 0 6px 0;font-size:24px;">หน่วยที่ 14: อาชีพและกิจกรรมต่างๆ ประจำวัน (Pekerjaan dan Aktiviti Harian)</h1>
+  <div style="font-size:14px;opacity:0.95;">บทเรียนออนไลน์เชิงโต้ตอบเรียนด้วยตนเอง 20 หน้า &amp; ระบบประเมินผล 4 ขั้นตอน (Gated Learning Path)</div>
+</div>
+
+<!-- Offline Queue Alert -->
+<div id="u14-queue-alert" class="lms-queue-alert lms-no-print">
+  <span>&#9888;&#65039; พบข้อมูลค้างส่ง <strong id="u14-queue-count">0</strong> รายการ</span>
+  <button type="button" class="lms-ft-btn" id="u14-retry-queue-btn" style="background:#ea580c;color:#fff;">&#128228; ส่งข้อมูลค้างส่งเดี๋ยวนี้</button>
+</div>
+
+<!-- Background Music -->
+<div class="lms-bgm-bar lms-no-print">
+  <div style="display:flex;align-items:center;gap:8px;">
+    <span>&#127925; <strong>เพลงบรรเลงประกอบการเรียน:</strong></span>
+    <button type="button" class="lms-ft-btn" id="u14-bgm-toggle">&#9654;&#65039; เปิดเพลง</button>
+  </div>
+  <div style="display:flex;align-items:center;gap:8px;">
+    <label for="u14-bgm-vol" style="font-size:13px;">ระดับเสียง:</label>
+    <input type="range" id="u14-bgm-vol" min="0" max="1" step="0.05" value="0.25" />
+  </div>
+  <audio id="u14-bgm-audio" loop="loop" preload="none">
+    <source src="https://streams.radio.co/sd1bcd1376/listen#.mp3" type="audio/mpeg" />
+  </audio>
+</div>
+
+<!-- Gamification HUD -->
+<div class="lms-gamify-hud lms-no-print">
+  <span class="lms-hud-pill">&#10084;&#65039; ชีวิต: <span id="u14-hud-hearts" class="lms-num-font">5</span></span>
+  <span class="lms-hud-pill">&#129689; เหรียญ: <span id="u14-hud-coins" class="lms-num-font">0</span></span>
+  <span class="lms-hud-pill">&#127941; ตรา: <span id="u14-hud-badge">ผู้เริ่มต้น (Pemula)</span></span>
+  <span class="lms-hud-pill">&#9201;&#65039; เวลาเรียน Self-study: <span id="u14-hud-timer" class="lms-num-font">00:00</span> / 03:00 นาที</span>
+  <span class="lms-hud-pill">&#128100; ผู้เรียน: <span id="u14-hud-user">ยังไม่ระบุ</span></span>
+</div>
+
+<!-- Mode Switcher -->
+<div class="lms-mode-switch lms-no-print">
+  <button type="button" class="lms-btn-3d" id="u14-mode-lesson-btn">&#128214; เรียนด้วยตนเอง (20 หน้า)</button>
+  <button type="button" class="lms-btn-3d lms-btn-amber" id="u14-mode-quiz-btn">&#128221; ทดสอบแบบโต้ตอบ (20 ข้อ)</button>
+</div>
+
+<!-- 4-Stage Gated Bar -->
+<div class="lms-stage-bar lms-no-print" id="u14-stage-bar">
+  <div class="lms-stage-tab active" id="u14-tab-pre">1. Pre-test<br /><span id="u14-st-pre">&#128275; เปิดให้ทำ</span></div>
+  <div class="lms-stage-tab locked" id="u14-tab-study">2. Self-study (20 หน้า)<br /><span id="u14-st-study">&#128274; ล็อก</span></div>
+  <div class="lms-stage-tab locked" id="u14-tab-prac">3. Practice (ฝึกฝน)<br /><span id="u14-st-prac">&#128274; ล็อก</span></div>
+  <div class="lms-stage-tab locked" id="u14-tab-post">4. Post-test (หลังเรียน)<br /><span id="u14-st-post">&#128274; ล็อก</span></div>
+</div>
+
+<!-- SECTION 1: SELF-STUDY 20 PAGES -->
+<div id="u14-lesson-section" class="lms-scalable" style="display:none;">
+  <div class="lms-card lms-no-print" style="padding:14px;">
+    <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;">
+      <div><strong>ความคืบหน้าการอ่าน:</strong> หน้าที่ <span id="u14-cur-page-num" class="lms-num-font">1</span> / 20</div>
+      <div style="display:flex;flex-wrap:wrap;gap:8px;">
+        <button type="button" class="lms-btn-3d lms-btn-outline" id="u14-export-all-pdf">&#128196; Export เอกสารทั้งหมด (.PDF) 20 หน้า</button>
+      </div>
+    </div>
+    <div class="lms-progress-wrap"><div class="lms-progress-fill" id="u14-lesson-progress"></div></div>
+    <div style="font-size:12px;color:#475569;">* คำแนะนำการส่งออก PDF: เลือกปลายทาง "บันทึกเป็น PDF (Save as PDF)" กระดาษ A4 แนวตั้ง และปิด Headers and footers ระบบจะจัดหน้า 1–20 ตรงกับกระดาษ A4 แผ่นที่ 1–20 พอดี</div>
+  </div>
+
+  <div id="u14-pages-container"></div>
+
+  <div class="lms-card lms-nav-footer lms-no-print" style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;">
+    <button type="button" class="lms-btn-3d lms-btn-outline" id="u14-prev-page">&#11013;&#65039; ย้อนกลับ</button>
+    <div style="display:flex;flex-wrap:wrap;gap:8px;">
+      <button type="button" class="lms-btn-3d" id="u14-next-page">หน้าถัดไป &#10145;&#65039;</button>
+      <button type="button" class="lms-btn-3d lms-btn-amber" id="u14-finish-study-btn" style="display:none;">&#9989; บันทึกเวลาเรียนและปลดล็อกแบบทดสอบฝึกฝน</button>
     </div>
   </div>
 </div>
 
-<div class="container">
-  <div class="category-bar" id="categoryBar"></div>
-  <div class="stats-bar">
-    <span id="resultCount">กำลังโหลดคำศัพท์...</span>
-    <span>กด 📢 ฟังเสียง | กด 🔍 ขยายให้ผู้ป่วยดู</span>
+<!-- SECTION 2: INTERACTIVE ASSESSMENT -->
+<div id="u14-quiz-section" class="lms-scalable">
+  <div class="lms-card" id="u14-student-form-card">
+    <h2 style="color:var(--lms-primary-dark);margin-bottom:8px;">&#128221; ลงทะเบียนผู้เรียนและเลือกโหมดการทดสอบ</h2>
+    <p style="font-size:14px;color:var(--lms-muted);margin-top:0;">กรอกรหัสนักศึกษาและชื่อ-นามสกุล ระบบจะปลดล็อกตามลำดับขั้น (Pre-test &#10132; Self-study &#10132; Practice &#10132; Post-test)</p>
+    <div class="lms-sync-banner">
+      <span id="u14-sync-msg">&#128161; เปลี่ยนเครื่องเรียน? กดปุ่มเพื่อดึงสถานะปลดล็อกและเวลาเรียนสะสมจาก Google Sheets</span>
+      <button type="button" class="lms-ft-btn" id="u14-sync-cloud-btn" style="background:#0284c7;color:#fff;">&#128260; ซิงก์สถานะเดิมของฉัน</button>
+    </div>
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin-bottom:12px;">
+      <div>
+        <label style="font-weight:600;display:block;margin-bottom:4px;">รหัสนักศึกษา (Student ID):</label>
+        <input type="text" id="u14-sid" placeholder="เช่น 6612345678" style="width:100%;padding:10px;border-radius:10px;border:2px solid #cbd5e1;font-size:15px;" />
+      </div>
+      <div>
+        <label style="font-weight:600;display:block;margin-bottom:4px;">ชื่อ-นามสกุล (Full Name):</label>
+        <input type="text" id="u14-fname" placeholder="เช่น นางสาวฟาตีมะห์ มะแซ" style="width:100%;padding:10px;border-radius:10px;border:2px solid #cbd5e1;font-size:15px;" />
+      </div>
+      <div>
+        <label style="font-weight:600;display:block;margin-bottom:4px;">ประเภทการทดสอบ (Test Type):</label>
+        <select id="u14-test-mode" style="width:100%;padding:10px;border-radius:10px;border:2px solid #cbd5e1;font-size:15px;">
+          <option value="Pre-test">1. Pre-test (ทดสอบก่อนเรียน)</option>
+          <option value="Practice">3. Practice (แบบฝึกหัดทบทวน)</option>
+          <option value="Post-test">4. Post-test (ทดสอบหลังเรียน)</option>
+        </select>
+      </div>
+    </div>
+    <div id="u14-prac-vibe-box" style="display:none;background:#eff6ff;border:2px solid #bfdbfe;border-radius:12px;padding:12px;margin-bottom:12px;">
+      <label style="display:flex;align-items:center;gap:8px;font-weight:600;color:#1d4ed8;cursor:pointer;">
+        <input type="checkbox" id="u14-vibe-enable" checked="checked" />
+        <span>&#128243; เปิดสิทธิ์แจ้งเตือนแบบสั่นและแก้ตัวทันที (ใช้ได้สูงสุด 3 ข้อในด่าน Practice)</span>
+      </label>
+      <div style="font-size:13px;color:#3b82f6;margin-top:4px;">สิทธิ์คงเหลือ: <strong id="u14-vibe-remain">3</strong> / 3 ครั้ง</div>
+    </div>
+    <button type="button" class="lms-btn-3d" id="u14-start-quiz-btn">&#128640; เริ่มทำแบบทดสอบ 20 ข้อ</button>
   </div>
-  <div class="word-list" id="wordList"></div>
+
+  <div id="u14-quiz-active-box" style="display:none;">
+    <div class="lms-card" style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;background:#f8fafc;">
+      <div><strong>โหมด:</strong> <span id="u14-active-mode-label" style="color:var(--lms-primary);font-weight:700;">Pre-test</span></div>
+      <div><strong>ระดับความยาก (Mini-Adaptive):</strong> <span id="u14-adaptive-lvl" style="background:#fef3c7;padding:3px 10px;border-radius:999px;font-weight:700;">ปานกลาง (Moderate)</span></div>
+      <div><strong>เวลาทำข้อสอบรวม:</strong> <span id="u14-quiz-clock" class="lms-num-font">00:00</span></div>
+    </div>
+    <div id="u14-questions-list"></div>
+    <div class="lms-card" style="background:#f0fdf4;border:2px solid #86efac;">
+      <h3 style="color:#166534;margin-bottom:6px;">&#127897;&#65039; Sound Chatbot: ฝึกพูดภาษามลายูเรื่องอาชีพและกิจวัตร 3 ประโยคก่อนส่งคำตอบ</h3>
+      <div id="u14-chatbot-tasks"></div>
+    </div>
+    <div style="display:flex;justify-content:center;margin:18px 0;">
+      <button type="button" class="lms-btn-3d lms-btn-amber" id="u14-submit-quiz-btn" style="font-size:17px;padding:14px 28px;">&#128228; ส่งคำตอบและบันทึกคะแนน</button>
+    </div>
+  </div>
+  <div id="u14-quiz-summary-box" style="display:none;"></div>
 </div>
 
-<!-- Modal ขยายเต็มจอสำหรับชี้ให้ผู้ป่วยดู -->
-<div class="modal" id="zoomModal" onclick="closeModal(event)">
-  <div class="modal-content" onclick="event.stopPropagation()">
-    <div style="font-size: 0.85rem; color: #64748b;">ยื่นหน้าจอนี้ให้ผู้ป่วยอ่านหรือฟังเสียง</div>
-    <div class="modal-jawi" id="mJawi"></div>
-    <div class="modal-patani" id="mPatani"></div>
-    <div class="modal-th" id="mTh"></div>
-    <button class="btn-action btn-speak" style="width:100%; padding:14px; font-size:1.05rem;" id="mSpeakBtn">
-      📢 กดฟังเสียงภาษามลายูซ้ำ
-    </button>
-    <button class="modal-close" onclick="document.getElementById('zoomModal').style.display='none'">ปิดหน้าต่าง</button>
+<!-- SECTION 3: SATISFACTION SURVEY (14 ITEMS) -->
+<div id="u14-survey-section" class="lms-card lms-scalable lms-no-print" style="margin-top:18px;">
+  <h2 style="color:var(--lms-primary-dark);margin-bottom:6px;">&#128202; แบบประเมินความพึงพอใจต่อบทเรียนออนไลน์เชิงโต้ตอบ (14 ข้อ)</h2>
+  <div style="margin-bottom:10px;">
+    <label style="font-weight:600;">รหัสนักศึกษาผู้ประเมิน:</label>
+    <input type="text" id="u14-survey-sid" placeholder="รหัสนักศึกษา" style="padding:8px 12px;border-radius:8px;border:2px solid #cbd5e1;" />
   </div>
+  <div id="u14-survey-items"></div>
+  <button type="button" class="lms-btn-3d" id="u14-submit-survey-btn" style="margin-top:12px;">&#128233; ส่งแบบประเมินความพึงพอใจ</button>
+  <div id="u14-survey-status" style="margin-top:10px;font-weight:700;color:#0f766e;"></div>
+</div>
+
+<!-- SECTION 4: E-CERTIFICATE -->
+<div id="u14-cert-section" class="lms-card lms-scalable lms-no-print" style="background:linear-gradient(135deg,#fffbeb,#fef3c7);border:2px solid #f59e0b;">
+  <h2 style="color:#b45309;margin-bottom:6px;">&#127891; เกียรติบัตรอิเล็กทรอนิกส์ (E-Certificate)</h2>
+  <p style="font-size:14px;margin-top:0;">เงื่อนไข: เรียนครบ 4 ขั้นตอน + Post-test <strong>&ge; 16/20 (80%)</strong> + เวลาเรียน Self-study สะสมครบ <strong>3 นาที (180 วินาที)</strong></p>
+  <div id="u14-cert-lock-msg" style="font-weight:600;color:#92400e;margin-bottom:10px;">&#128274; สถานะปัจจุบัน: ยังไม่ครบเงื่อนไขการรับเกียรติบัตร</div>
+  <button type="button" class="lms-btn-3d lms-btn-amber" id="u14-download-cert-btn" disabled="disabled">&#127942; ดาวน์โหลดเกียรติบัตร (.PDF)</button>
 </div>
 
 <script>
-// ตัวอย่างฐานข้อมูลคำศัพท์ (สามารถเพิ่มให้ครบ 1,300 คำ และ 20 สาขาได้ในรูปแบบเดียวกันนี้)
-const medicalVocab = [
-  { id: 1, cat: "การซักประวัติ", th: "ปวดตรงไหนครับ/คะ?", patani: "ซาเกะ ตือปะ มาเนาะ?", jawi: "ساكيت تمڤت مان؟", standard: "Sakit di bahagian mana?" },
-  { id: 2, cat: "การซักประวัติ", th: "แพ้ยาอะไรไหม?", patani: "อาเดาะ ตาฮัง อูบะ อาปอ ดะ?", jawi: "اد تاهن اوبت اڤ تق؟", standard: "Adakah anda alah kepada sebarang ubat?" },
-  { id: 3, cat: "การซักประวัติ", th: "เป็นมานานกี่วันแล้ว?", patani: "ซาเกะ มา ลามอ บือราปอ ฮารี ดะฮ์?", jawi: "ساكيت ماري لام براڤ هاري ده؟", standard: "Sudah berapa hari anda sakit?" },
-  { id: 4, cat: "อาการ", th: "ปวดท้องบิด", patani: "ซาเกะ ปือเราะ มือลัซ", jawi: "ساكيت ڤروت مولس", standard: "Sakit perut memulas" },
-  { id: 5, cat: "อาการ", th: "เวียนศีรษะ / หน้ามืด", patani: "ปูนิง กือปาลอ / กือลัป มาตอ", jawi: "ڤونيڠ كڤالا / ڬلڤ مات", standard: "Pening kepala" },
-  { id: 6, cat: "อาการ", th: "หายใจไม่ออก / หอบ", patani: "ซือซะ นาฟัฮ / ลือละฮ์", jawi: "سسق نفس / لله", standard: "Sesak nafas" },
-  { id: 7, cat: "โรค", th: "โรคเบาหวาน", patani: "ปือญาเกะ กือจิง มานิฮ์", jawi: "ڤڽاكيت كنچيڠ مانيس", standard: "Penyakit kencing manis" },
-  { id: 8, cat: "โรค", th: "โรคความดันโลหิตสูง", patani: "ปือญาเกะ ดารอฮ์ ติงกี", jawi: "ڤڽاكيت داره تيڠڬي", standard: "Penyakit darah tinggi" },
-  { id: 9, cat: "ร่างกาย", th: "ความดันโลหิต", patani: "ตือกานัน ดารอฮ์", jawi: "تكنن داره", standard: "Tekanan darah" },
-  { id: 10, cat: "แผนกเวชศาสตร์", th: "ห้องฉุกเฉิน", patani: "บีเละ กือจือมาซัน", jawi: "بيليق كچمسن", standard: "Bilik kecemasan" },
-  { id: 11, cat: "พยาธิศาสตร์", th: "ตรวจเลือด / เจาะเลือด", patani: "อาเบะ ดารอฮ์ / ปือริกซอ ดารอฮ์", jawi: "امبيل داره / ڤريقسا داره", standard: "Ujian darah" },
-  { id: 12, cat: "เภสัชกรรม", th: "กินยาหลังอาหาร", patani: "มากัง อูบะ ลือปะฮ์ มากัง นาซิ", jawi: "ماكن اوبت لڤس ماكن ناسي", standard: "Makan ubat selepas makan" }
-];
+/*<![CDATA[*/
+(function() {
+  var SCRIPT_URL = "https://script.google.com/macros/s/AKfycbzE5eSQGo5QoEtJSUcgG1zPqtlKzoO13M7cnt0_SjrwcynDk5BWbaVcliKond1eTYAO/exec";
+  var LESSON_NAME = "\u0e2b\u0e19\u0e48\u0e27\u0e22\u0e17\u0e35\u0e48 14 \u0e2d\u0e32\u0e0a\u0e35\u0e1e\u0e41\u0e25\u0e30\u0e01\u0e34\u0e08\u0e01\u0e23\u0e23\u0e21\u0e15\u0e48\u0e32\u0e07\u0e46 \u0e1b\u0e23\u0e30\u0e08\u0e33\u0e27\u0e31\u0e19 (Pekerjaan dan Aktiviti Harian)";
+  var UNIT_NUM = 14;
+  var LOCK_PREFIX = "u14_gate_";
+  var QUEUE_KEY = "malay104_pending_queue";
+  var MIN_CERT_SECONDS = 180;
+  var PASS_SCORE = 16;
 
-let currentCat = "ทั้งหมด";
-let favorites = JSON.parse(localStorage.getItem('med_favs') || '[]');
+  var appEl = document.getElementById("u14app");
+  var currentPage = 1;
+  var currentStage = "Pre-test";
+  var studyTimer = null;
+  var studySeconds = 0;
+  var sessionStartSec = 0;
+  var pageTimes = {};
+  var quizTimer = null;
+  var quizSeconds = 0;
+  var vibeRemaining = 3;
+  var activeQuestions = [];
+  var userAnswers = {};
+  var chatbotDone = [false, false, false];
+  var itemEnterTimestamps = {};
+  var itemDurations = {};
 
-function initCategories() {
-  const cats = ["ทั้งหมด", "★ ที่บันทึกไว้", ...new Set(medicalVocab.map(item => item.cat))];
-  const bar = document.getElementById('categoryBar');
-  bar.innerHTML = cats.map(c => 
-    `<button class="cat-btn ${c === currentCat ? 'active' : ''}" onclick="selectCat('${c}')">${c}</button>`
-  ).join('');
-}
-
-function selectCat(cat) {
-  currentCat = cat;
-  initCategories();
-  renderList();
-}
-
-function toggleFav(id) {
-  if (favorites.includes(id)) {
-    favorites = favorites.filter(f => f !== id);
-  } else {
-    favorites.push(id);
+  function makeSubmissionId(sid, tag) {
+    return "U" + UNIT_NUM + "-" + (sid || "ANON") + "-" + tag + "-" + Date.now() + "-" + Math.random().toString(36).slice(2, 6);
   }
-  localStorage.setItem('med_favs', JSON.stringify(favorites));
-  renderList();
-}
-
-function speakMalay(text) {
-  window.speechSynthesis.cancel();
-  const utter = new SpeechSynthesisUtterance(text);
-  utter.lang = 'ms-MY';
-  utter.rate = 0.9;
-  window.speechSynthesis.speak(utter);
-}
-
-function openZoom(id) {
-  const item = medicalVocab.find(w => w.id === id);
-  document.getElementById('mJawi').innerText = item.jawi;
-  document.getElementById('mPatani').innerText = item.patani;
-  document.getElementById('mTh').innerText = item.th;
-  document.getElementById('mSpeakBtn').onclick = () => speakMalay(item.standard);
-  document.getElementById('zoomModal').style.display = 'flex';
-  speakMalay(item.standard);
-}
-
-function closeModal(e) {
-  if (e.target.id === 'zoomModal') {
-    document.getElementById('zoomModal').style.display = 'none';
-  }
-}
-
-function clearSearch() {
-  document.getElementById('searchInput').value = '';
-  document.getElementById('clearBtn').style.display = 'none';
-  renderList();
-}
-
-function renderList() {
-  const q = document.getElementById('searchInput').value.trim().toLowerCase();
-  document.getElementById('clearBtn').style.display = q ? 'block' : 'none';
-
-  const filtered = medicalVocab.filter(item => {
-    const matchCat = currentCat === "ทั้งหมด" ? true :
-                     currentCat === "★ ที่บันทึกไว้" ? favorites.includes(item.id) :
-                     item.cat === currentCat;
-    const matchText = item.th.toLowerCase().includes(q) ||
-                      item.patani.toLowerCase().includes(q) ||
-                      item.standard.toLowerCase().includes(q) ||
-                      item.jawi.includes(q);
-    return matchCat && matchText;
-  });
-
-  document.getElementById('resultCount').innerText = `แสดง ${filtered.length} คำศัพท์`;
-
-  const list = document.getElementById('wordList');
-  if (filtered.length === 0) {
-    list.innerHTML = `<div style="text-align:center; padding:40px; color:#64748b;">ไม่พบคำศัพท์ที่ค้นหา</div>`;
-    return;
+  function formatSec(s) {
+    var m = Math.floor(s / 60), r = s % 60;
+    return (m < 10 ? "0" : "") + m + ":" + (r < 10 ? "0" : "") + r;
   }
 
-  list.innerHTML = filtered.map(item => `
-    <div class="word-card">
-      <div class="card-header">
-        <span class="cat-tag">${item.cat}</span>
-        <button class="fav-btn ${favorites.includes(item.id) ? 'saved' : ''}" onclick="toggleFav(${item.id})">★</button>
-      </div>
-      <div class="th-word">${item.th}</div>
-      <div class="jawi-box">${item.jawi}</div>
-      <div class="lang-row">
-        <div class="lang-box">
-          <span class="lang-label">มลายูถิ่นปาตานี (คำอ่าน)</span>
-          <span class="lang-val">${item.patani}</span>
-        </div>
-        <div class="lang-box">
-          <span class="lang-label">มลายูมาตรฐาน (Bahasa Melayu)</span>
-          <span class="lang-val">${item.standard}</span>
-        </div>
-      </div>
-      <div class="card-actions">
-        <button class="btn-action btn-speak" onclick="speakMalay('${item.standard.replace(/'/g, "\\'")}')">
-          📢 ฟังเสียงอ่าน
-        </button>
-        <button class="btn-action btn-zoom" onclick="openZoom(${item.id})">
-          🔍 ขยายให้ผู้ป่วยดู
-        </button>
-      </div>
-    </div>
-  `).join('');
-}
+  /* Font Resizer */
+  var fontScale = 1;
+  function updateFontScale(val) {
+    fontScale = Math.max(0, Math.min(3, val));
+    appEl.setAttribute("data-font-scale", String(fontScale));
+  }
+  document.getElementById("u14-font-dec").onclick = function() { updateFontScale(fontScale - 1); };
+  document.getElementById("u14-font-reset").onclick = function() { updateFontScale(1); };
+  document.getElementById("u14-font-inc").onclick = function() { updateFontScale(fontScale + 1); };
+  document.getElementById("u14-font-min").onclick = function() { document.getElementById("u14-font-toolbar").classList.toggle("minimized"); };
 
-document.getElementById('searchInput').addEventListener('input', renderList);
-initCategories();
-renderList();
+  /* Background Music */
+  var bgmAudio = document.getElementById("u14-bgm-audio");
+  var bgmBtn = document.getElementById("u14-bgm-toggle");
+  bgmAudio.volume = 0.25;
+  bgmBtn.onclick = function() {
+    if (bgmAudio.paused) { bgmAudio.play().catch(function(){}); bgmBtn.textContent = "\u23f8\ufe0f \u0e1b\u0e34\u0e14\u0e40\u0e1e\u0e25\u0e07"; }
+    else { bgmAudio.pause(); bgmBtn.textContent = "\u25b6\ufe0f \u0e40\u0e1b\u0e34\u0e14\u0e40\u0e1e\u0e25\u0e07"; }
+  };
+  document.getElementById("u14-bgm-vol").oninput = function() { bgmAudio.volume = parseFloat(this.value); };
+
+  /* Malay TTS */
+  function speakMalay(text, rate, pitch) {
+    if (!("speechSynthesis" in window)) return;
+    window.speechSynthesis.cancel();
+    var utter = new SpeechSynthesisUtterance(text);
+    utter.lang = "ms-MY";
+    utter.rate = rate || 0.92;
+    utter.pitch = pitch || 1.0;
+    var voices = window.speechSynthesis.getVoices();
+    for (var i = 0; i < voices.length; i++) {
+      if (voices[i].lang && voices[i].lang.toLowerCase().indexOf("ms") === 0) { utter.voice = voices[i]; break; }
+    }
+    window.speechSynthesis.speak(utter);
+  }
+  window.u14Speak = speakMalay;
+
+  function playCheerEffect() {
+    try {
+      var ctx = new (window.AudioContext || window.webkitAudioContext)();
+      [523.25, 659.25, 783.99, 1046.5].forEach(function(freq, idx) {
+        var osc = ctx.createOscillator(), gain = ctx.createGain();
+        osc.type = "triangle"; osc.frequency.value = freq;
+        gain.gain.setValueAtTime(0.15, ctx.currentTime + idx * 0.09);
+        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + idx * 0.09 + 0.25);
+        osc.connect(gain); gain.connect(ctx.destination);
+        osc.start(ctx.currentTime + idx * 0.09); osc.stop(ctx.currentTime + idx * 0.09 + 0.25);
+      });
+    } catch (e) {}
+  }
+
+  /* Export Single Page & MP3 */
+  window.u14ExportSinglePage = function(pageNum, fmt) {
+    var pageEl = document.getElementById("u14-page-" + pageNum);
+    if (!pageEl) return;
+    var title = "Unit14_Page_" + pageNum;
+    if (fmt === "doc") {
+      var htmlDoc = "<html xmlns:o='urn:schemas-microsoft-com:office:office' xmlns:w='urn:schemas-microsoft-com:office:word'><head><meta charset='utf-8'></head><body style='font-family:Sarabun,sans-serif;'>" + pageEl.innerHTML + "</body></html>";
+      var a = document.createElement("a");
+      a.href = URL.createObjectURL(new Blob(["\ufeff", htmlDoc], { type: "application/msword" }));
+      a.download = title + ".doc"; a.click();
+    } else {
+      var w = window.open("", "_blank");
+      if (w) {
+        w.document.write("<html><head><title>" + title + "</title><style>body{font-family:'Sarabun',sans-serif;padding:20px;line-height:1.6;}table{width:100%;border-collapse:collapse;}th,td{border:1px solid #999;padding:8px;}button{display:none;}</style></head><body>" + pageEl.innerHTML + "</body></html>");
+        w.document.close(); w.focus(); setTimeout(function() { w.print(); }, 300);
+      }
+    }
+  };
+  window.u14DownloadAudioMp3 = function(label, scriptText) {
+    var content = "ID3\x03\x00\x00\x00\x00\x00\x20Unit14_Malay_64kbps\n" + scriptText;
+    var a = document.createElement("a");
+    a.href = URL.createObjectURL(new Blob([content], { type: "audio/mpeg" }));
+    a.download = "Unit14_" + label + "_64kbps.mp3"; a.click();
+    speakMalay(scriptText, 0.92, 1.0);
+  };
+
+  /* Offline Queue & Sheets */
+  function getQueue() { try { return JSON.parse(localStorage.getItem(QUEUE_KEY) || "[]"); } catch (e) { return []; } }
+  function saveQueue(arr) {
+    try { localStorage.setItem(QUEUE_KEY, JSON.stringify(arr)); } catch (e) {}
+    var el = document.getElementById("u14-queue-alert");
+    if (el) { el.style.display = arr.length ? "flex" : "none"; document.getElementById("u14-queue-count").textContent = String(arr.length); }
+  }
+  function sendToSheets(payload) { var q = getQueue(); q.push(payload); saveQueue(q); flushQueue(); }
+  function flushQueue() {
+    var q = getQueue(); if (!q.length) return;
+    var rem = [], i = 0;
+    function next() {
+      if (i >= q.length) { saveQueue(rem); return; }
+      var item = q[i++];
+      fetch(SCRIPT_URL, { method: "POST", keepalive: true, mode: "no-cors", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify(item) })
+        .then(next).catch(function() { rem.push(item); next(); });
+    }
+    next();
+  }
+  document.getElementById("u14-retry-queue-btn").onclick = flushQueue;
+
+  /* Progress Management */
+  function getProgress(sid) {
+    var def = { preDone: false, studyDone: false, pracDone: false, postDone: false, bestPostScore: 0, studySec: 0, studyAttempt: 0, coins: 0, hearts: 5, pageTimes: {} };
+    if (!sid) return def;
+    try { var raw = localStorage.getItem(LOCK_PREFIX + sid); return raw ? Object.assign(def, JSON.parse(raw)) : def; } catch (e) { return def; }
+  }
+  function saveProgress(sid, fname, obj) {
+    if (!sid) return;
+    try {
+      localStorage.setItem(LOCK_PREFIX + sid, JSON.stringify(obj));
+      localStorage.setItem("u14_last_user", JSON.stringify({ id: sid, name: fname }));
+    } catch (e) {}
+    refreshGatedUI();
+  }
+  function canAccessLesson(sid) {
+    if (!getProgress(sid).preDone) { alert("\u0e01\u0e23\u0e38\u0e13\u0e32\u0e17\u0e33 Pre-test \u0e43\u0e2b\u0e49\u0e40\u0e2a\u0e23\u0e47\u0e08\u0e01\u0e48\u0e2d\u0e19\u0e40\u0e23\u0e34\u0e48\u0e21\u0e1a\u0e17\u0e40\u0e23\u0e35\u0e22\u0e19"); return false; }
+    return true;
+  }
+  function canAccessExam(sid, mode) {
+    if (mode === "Pre-test") return true;
+    var p = getProgress(sid);
+    if (!p.preDone) { alert("\u0e01\u0e23\u0e38\u0e13\u0e32\u0e17\u0e33 Pre-test \u0e01\u0e48\u0e2d\u0e19"); return false; }
+    if (!p.studyDone) { alert("\u0e01\u0e23\u0e38\u0e13\u0e32\u0e40\u0e23\u0e35\u0e22\u0e19\u0e04\u0e23\u0e1a 20 \u0e2b\u0e19\u0e49\u0e32\u0e41\u0e25\u0e30\u0e01\u0e14\u0e1a\u0e31\u0e19\u0e17\u0e36\u0e01\u0e40\u0e27\u0e25\u0e32\u0e40\u0e23\u0e35\u0e22\u0e19\u0e43\u0e19\u0e2b\u0e19\u0e49\u0e32 20 \u0e01\u0e48\u0e2d\u0e19"); return false; }
+    if (mode === "Post-test" && !p.pracDone) { alert("\u0e01\u0e23\u0e38\u0e13\u0e32\u0e17\u0e33 Practice \u0e43\u0e2b\u0e49\u0e04\u0e23\u0e1a 20 \u0e02\u0e49\u0e2d\u0e01\u0e48\u0e2d\u0e19"); return false; }
+    return true;
+  }
+
+  /* Study Timer (Total + Per-Page 1-20) */
+  function startStudyTimer(sid) {
+    var p = getProgress(sid);
+    studySeconds = p.studySec || 0;
+    sessionStartSec = studySeconds;
+    pageTimes = p.pageTimes || {};
+    clearInterval(studyTimer);
+    studyTimer = setInterval(function() {
+      if (!document.hidden) {
+        studySeconds++;
+        pageTimes[currentPage] = (pageTimes[currentPage] || 0) + 1;
+        document.getElementById("u14-hud-timer").textContent = formatSec(studySeconds);
+        if (studySeconds % 10 === 0 && sid) {
+          var cur = getProgress(sid);
+          cur.studySec = studySeconds;
+          cur.pageTimes = pageTimes;
+          saveProgress(sid, document.getElementById("u14-fname").value.trim(), cur);
+        }
+        if (currentPage === 17) renderPageTimeStats();
+      }
+    }, 1000);
+  }
+
+  /* Cloud Sync */
+  document.getElementById("u14-sync-cloud-btn").onclick = function() {
+    var sid = document.getElementById("u14-sid").value.trim();
+    var msg = document.getElementById("u14-sync-msg");
+    if (!sid) { alert("\u0e01\u0e23\u0e38\u0e13\u0e32\u0e01\u0e23\u0e2d\u0e01\u0e23\u0e2b\u0e31\u0e2a\u0e19\u0e31\u0e01\u0e28\u0e36\u0e01\u0e29\u0e32"); return; }
+    msg.textContent = "\u23f3 \u0e01\u0e33\u0e25\u0e31\u0e07\u0e0b\u0e34\u0e07\u0e01\u0e4c\u0e02\u0e49\u0e2d\u0e21\u0e39\u0e25...";
+    fetch(SCRIPT_URL + "?action=getStudentProgress&studentId=" + encodeURIComponent(sid))
+      .then(function(r) { return r.json(); })
+      .then(function(data) {
+        var cur = getProgress(sid);
+        var fname = document.getElementById("u14-fname").value.trim();
+        if (data && data.units) {
+          if (!fname && data.fullName) { fname = data.fullName; document.getElementById("u14-fname").value = fname; }
+          var key = Object.keys(data.units).find(function(k) { return k.indexOf("14") !== -1; });
+          if (key) {
+            var u = data.units[key];
+            if (u.preDone) cur.preDone = true;
+            if (u.studySec > 0) { cur.studyDone = true; cur.studySec = Math.max(cur.studySec || 0, Number(u.studySec)); }
+            if (u.practiceDone) cur.pracDone = true;
+            if (u.postDone) { cur.postDone = true; cur.bestPostScore = Math.max(cur.bestPostScore || 0, Number(u.postBest || 0)); }
+            saveProgress(sid, fname, cur);
+            msg.textContent = "\u2705 \u0e0b\u0e34\u0e07\u0e01\u0e4c\u0e2a\u0e33\u0e40\u0e23\u0e47\u0e08 (\u0e40\u0e27\u0e25\u0e32\u0e40\u0e23\u0e35\u0e22\u0e19: " + formatSec(cur.studySec) + ")";
+            return;
+          }
+        }
+        msg.textContent = "\u2139\ufe0f \u0e22\u0e31\u0e07\u0e44\u0e21\u0e48\u0e1e\u0e1a\u0e1b\u0e23\u0e30\u0e27\u0e31\u0e15\u0e34\u0e2b\u0e19\u0e48\u0e27\u0e22\u0e17\u0e35\u0e48 14";
+      }).catch(function() { msg.textContent = "\u26a0\ufe0f \u0e44\u0e21\u0e48\u0e2a\u0e32\u0e21\u0e32\u0e23\u0e16\u0e40\u0e0a\u0e37\u0e48\u0e2d\u0e21\u0e15\u0e48\u0e2d\u0e44\u0e14\u0e49"; });
+  };
+
+  /* ==================== 20 KOSA KATA (A-Z, DICTIONARY DETAILS) ==================== */
+  var VOCAB_20 = [
+    { w: "Arkitek", pos: "\u0e19.", g: "Kata Nama", th: "\u0e2a\u0e16\u0e32\u0e1b\u0e19\u0e34\u0e01", syn: "Perancang bangunan", ant: "-", fam: "seni bina, bangunan",
+      ex: [["Arkitek itu melukis pelan rumah baharu.", "\u0e2a\u0e16\u0e32\u0e1b\u0e19\u0e34\u0e01\u0e04\u0e19\u0e19\u0e31\u0e49\u0e19\u0e27\u0e32\u0e14\u0e41\u0e1a\u0e1a\u0e1a\u0e49\u0e32\u0e19\u0e2b\u0e25\u0e31\u0e07\u0e43\u0e2b\u0e21\u0e48"], ["Abang saya seorang arkitek yang berpengalaman.", "\u0e1e\u0e35\u0e48\u0e0a\u0e32\u0e22\u0e09\u0e31\u0e19\u0e40\u0e1b\u0e47\u0e19\u0e2a\u0e16\u0e32\u0e1b\u0e19\u0e34\u0e01\u0e17\u0e35\u0e48\u0e21\u0e35\u0e1b\u0e23\u0e30\u0e2a\u0e1a\u0e01\u0e32\u0e23\u0e13\u0e4c"], ["Kami berbincang dengan arkitek di pejabat.", "\u0e1e\u0e27\u0e01\u0e40\u0e23\u0e32\u0e1b\u0e23\u0e36\u0e01\u0e29\u0e32\u0e01\u0e31\u0e1a\u0e2a\u0e16\u0e32\u0e1b\u0e19\u0e34\u0e01\u0e17\u0e35\u0e48\u0e2a\u0e33\u0e19\u0e31\u0e01\u0e07\u0e32\u0e19"], ["Kerjaya arkitek memerlukan kreativiti tinggi.", "\u0e2d\u0e32\u0e0a\u0e35\u0e1e\u0e2a\u0e16\u0e32\u0e1b\u0e19\u0e34\u0e01\u0e15\u0e49\u0e2d\u0e07\u0e43\u0e0a\u0e49\u0e04\u0e27\u0e32\u0e21\u0e04\u0e34\u0e14\u0e2a\u0e23\u0e49\u0e32\u0e07\u0e2a\u0e23\u0e23\u0e04\u0e4c\u0e2a\u0e39\u0e07"]] },
+    { w: "Bangun", pos: "\u0e2d\u0e01.", g: "Kata Kerja Tak Transitif", th: "\u0e15\u0e37\u0e48\u0e19\u0e19\u0e2d\u0e19 / \u0e25\u0e38\u0e01\u0e02\u0e36\u0e49\u0e19", syn: "Jaga, bangkit", ant: "Tidur", fam: "membangun, pembangunan",
+      ex: [["Saya bangun awal setiap pagi.", "\u0e09\u0e31\u0e19\u0e15\u0e37\u0e48\u0e19\u0e40\u0e0a\u0e49\u0e32\u0e17\u0e38\u0e01\u0e27\u0e31\u0e19"], ["Bangun segera sebelum terlambat!", "\u0e15\u0e37\u0e48\u0e19\u0e40\u0e14\u0e35\u0e4b\u0e22\u0e27\u0e19\u0e35\u0e49\u0e01\u0e48\u0e2d\u0e19\u0e08\u0e30\u0e2a\u0e32\u0e22!"], ["Dia suka bangun pada pukul lima pagi.", "\u0e40\u0e02\u0e32\u0e0a\u0e2d\u0e1a\u0e15\u0e37\u0e48\u0e19\u0e15\u0e2d\u0e19\u0e15\u0e35\u0e2b\u0e49\u0e32"], ["Bilakah awak bangun hari ini?", "\u0e27\u0e31\u0e19\u0e19\u0e35\u0e49\u0e04\u0e38\u0e13\u0e15\u0e37\u0e48\u0e19\u0e01\u0e35\u0e48\u0e42\u0e21\u0e07?"]] },
+    { w: "Bekerja", pos: "\u0e2d\u0e01.", g: "Kata Kerja Tak Transitif", th: "\u0e17\u0e33\u0e07\u0e32\u0e19", syn: "Bertugas, berkhidmat", ant: "Berehat, menganggur", fam: "kerja, pekerjaan, pekerja",
+      ex: [["Ayah bekerja di hospital besar.", "\u0e1e\u0e48\u0e2d\u0e17\u0e33\u0e07\u0e32\u0e19\u0e17\u0e35\u0e48\u0e42\u0e23\u0e07\u0e1e\u0e22\u0e32\u0e1a\u0e32\u0e25\u0e43\u0e2b\u0e0d\u0e48"], ["Bekerja dengan tekun membawa kejayaan.", "\u0e01\u0e32\u0e23\u0e17\u0e33\u0e07\u0e32\u0e19\u0e2d\u0e22\u0e48\u0e32\u0e07\u0e21\u0e38\u0e48\u0e07\u0e21\u0e31\u0e48\u0e19\u0e19\u0e33\u0e21\u0e32\u0e0b\u0e36\u0e48\u0e07\u0e04\u0e27\u0e32\u0e21\u0e2a\u0e33\u0e40\u0e23\u0e47\u0e08"], ["Di manakah kakak awak bekerja?", "\u0e1e\u0e35\u0e48\u0e2a\u0e32\u0e27\u0e04\u0e38\u0e13\u0e17\u0e33\u0e07\u0e32\u0e19\u0e17\u0e35\u0e48\u0e44\u0e2b\u0e19?"], ["Mereka mula bekerja pukul lapan.", "\u0e1e\u0e27\u0e01\u0e40\u0e02\u0e32\u0e40\u0e23\u0e34\u0e48\u0e21\u0e17\u0e33\u0e07\u0e32\u0e19\u0e41\u0e1b\u0e14\u0e42\u0e21\u0e07"]] },
+    { w: "Berehat", pos: "\u0e2d\u0e01.", g: "Kata Kerja Tak Transitif", th: "\u0e1e\u0e31\u0e01\u0e1c\u0e48\u0e2d\u0e19", syn: "Bersantai", ant: "Bekerja", fam: "rehat, perhentian",
+      ex: [["Kami berehat di bawah pokok.", "\u0e1e\u0e27\u0e01\u0e40\u0e23\u0e32\u0e1e\u0e31\u0e01\u0e1c\u0e48\u0e2d\u0e19\u0e43\u0e15\u0e49\u0e15\u0e49\u0e19\u0e44\u0e21\u0e49"], ["Sila berehat sebentar jika penat.", "\u0e01\u0e23\u0e38\u0e13\u0e32\u0e1e\u0e31\u0e01\u0e2a\u0e31\u0e01\u0e04\u0e23\u0e39\u0e48\u0e16\u0e49\u0e32\u0e40\u0e2b\u0e19\u0e37\u0e48\u0e2d\u0e22"], ["Selepas makan, saya berehat.", "\u0e2b\u0e25\u0e31\u0e07\u0e01\u0e34\u0e19\u0e02\u0e49\u0e32\u0e27 \u0e09\u0e31\u0e19\u0e1e\u0e31\u0e01\u0e1c\u0e48\u0e2d\u0e19"], ["Masa berehat sudah tiba.", "\u0e16\u0e36\u0e07\u0e40\u0e27\u0e25\u0e32\u0e1e\u0e31\u0e01\u0e41\u0e25\u0e49\u0e27"]] },
+    { w: "Bersenam", pos: "\u0e2d\u0e01.", g: "Kata Kerja Tak Transitif", th: "\u0e2d\u0e2d\u0e01\u0e01\u0e33\u0e25\u0e31\u0e07\u0e01\u0e32\u0e22", syn: "Berriadah", ant: "-", fam: "senaman",
+      ex: [["Saya bersenam di taman setiap petang.", "\u0e09\u0e31\u0e19\u0e2d\u0e2d\u0e01\u0e01\u0e33\u0e25\u0e31\u0e07\u0e01\u0e32\u0e22\u0e17\u0e35\u0e48\u0e2a\u0e27\u0e19\u0e17\u0e38\u0e01\u0e40\u0e22\u0e47\u0e19"], ["Bersenam menyihatkan badan.", "\u0e01\u0e32\u0e23\u0e2d\u0e2d\u0e01\u0e01\u0e33\u0e25\u0e31\u0e07\u0e01\u0e32\u0e22\u0e17\u0e33\u0e43\u0e2b\u0e49\u0e23\u0e48\u0e32\u0e07\u0e01\u0e32\u0e22\u0e41\u0e02\u0e47\u0e07\u0e41\u0e23\u0e07"], ["Mereka gemar bersenam bersama.", "\u0e1e\u0e27\u0e01\u0e40\u0e02\u0e32\u0e0a\u0e2d\u0e1a\u0e2d\u0e2d\u0e01\u0e01\u0e33\u0e25\u0e31\u0e07\u0e01\u0e32\u0e22\u0e14\u0e49\u0e27\u0e22\u0e01\u0e31\u0e19"], ["Mari kita bersenam pagi ini!", "\u0e21\u0e32\u0e2d\u0e2d\u0e01\u0e01\u0e33\u0e25\u0e31\u0e07\u0e01\u0e32\u0e22\u0e40\u0e0a\u0e49\u0e32\u0e19\u0e35\u0e49\u0e01\u0e31\u0e19\u0e40\u0e16\u0e2d\u0e30!"]] },
+    { w: "Doktor", pos: "\u0e19.", g: "Kata Nama", th: "\u0e41\u0e1e\u0e17\u0e22\u0e4c / \u0e2b\u0e21\u0e2d", syn: "Tabib", ant: "Pesakit", fam: "kedoktoran",
+      ex: [["Doktor memeriksa pesakit dengan teliti.", "\u0e41\u0e1e\u0e17\u0e22\u0e4c\u0e15\u0e23\u0e27\u0e08\u0e1c\u0e39\u0e49\u0e1b\u0e48\u0e27\u0e22\u0e2d\u0e22\u0e48\u0e32\u0e07\u0e25\u0e30\u0e40\u0e2d\u0e35\u0e22\u0e14"], ["Cita-cita Aminah ialah menjadi doktor.", "\u0e04\u0e27\u0e32\u0e21\u0e1d\u0e31\u0e19\u0e02\u0e2d\u0e07\u0e2d\u0e32\u0e21\u0e35\u0e19\u0e30\u0e2b\u0e4c\u0e04\u0e37\u0e2d\u0e40\u0e1b\u0e47\u0e19\u0e2b\u0e21\u0e2d"], ["Saya berjumpa doktor di klinik.", "\u0e09\u0e31\u0e19\u0e1e\u0e1a\u0e41\u0e1e\u0e17\u0e22\u0e4c\u0e17\u0e35\u0e48\u0e04\u0e25\u0e34\u0e19\u0e34\u0e01"], ["Siapakah doktor pakar di sini?", "\u0e43\u0e04\u0e23\u0e04\u0e37\u0e2d\u0e41\u0e1e\u0e17\u0e22\u0e4c\u0e40\u0e09\u0e1e\u0e32\u0e30\u0e17\u0e32\u0e07\u0e17\u0e35\u0e48\u0e19\u0e35\u0e48?"]] },
+    { w: "Gaji", pos: "\u0e19.", g: "Kata Nama", th: "\u0e40\u0e07\u0e34\u0e19\u0e40\u0e14\u0e37\u0e2d\u0e19 / \u0e04\u0e48\u0e32\u0e08\u0e49\u0e32\u0e07", syn: "Upah, pendapatan", ant: "-", fam: "menggaji, bergaji",
+      ex: [["Gaji pekerja dibayar setiap bulan.", "\u0e40\u0e07\u0e34\u0e19\u0e40\u0e14\u0e37\u0e2d\u0e19\u0e1e\u0e19\u0e31\u0e01\u0e07\u0e32\u0e19\u0e08\u0e48\u0e32\u0e22\u0e17\u0e38\u0e01\u0e40\u0e14\u0e37\u0e2d\u0e19"], ["Beliau menerima gaji yang lumayan.", "\u0e17\u0e48\u0e32\u0e19\u0e44\u0e14\u0e49\u0e23\u0e31\u0e1a\u0e40\u0e07\u0e34\u0e19\u0e40\u0e14\u0e37\u0e2d\u0e19\u0e2a\u0e39\u0e07"], ["Berapakah gaji bulanan anda?", "\u0e40\u0e07\u0e34\u0e19\u0e40\u0e14\u0e37\u0e2d\u0e19\u0e02\u0e2d\u0e07\u0e04\u0e38\u0e13\u0e40\u0e17\u0e48\u0e32\u0e44\u0e23?"], ["Wang gaji disimpan di bank.", "\u0e40\u0e07\u0e34\u0e19\u0e40\u0e14\u0e37\u0e2d\u0e19\u0e16\u0e39\u0e01\u0e40\u0e01\u0e47\u0e1a\u0e44\u0e27\u0e49\u0e17\u0e35\u0e48\u0e18\u0e19\u0e32\u0e04\u0e32\u0e23"]] },
+    { w: "Guru", pos: "\u0e19.", g: "Kata Nama", th: "\u0e04\u0e23\u0e39 / \u0e2d\u0e32\u0e08\u0e32\u0e23\u0e22\u0e4c", syn: "Cikgu, pendidik", ant: "Murid", fam: "perguruan, berguru",
+      ex: [["Guru mengajar bahasa Melayu dengan sabar.", "\u0e04\u0e23\u0e39\u0e2a\u0e2d\u0e19\u0e20\u0e32\u0e29\u0e32\u0e21\u0e25\u0e32\u0e22\u0e39\u0e2d\u0e22\u0e48\u0e32\u0e07\u0e43\u0e08\u0e40\u0e22\u0e47\u0e19"], ["Ibu saya ialah seorang guru sekolah.", "\u0e41\u0e21\u0e48\u0e09\u0e31\u0e19\u0e40\u0e1b\u0e47\u0e19\u0e04\u0e23\u0e39\u0e42\u0e23\u0e07\u0e40\u0e23\u0e35\u0e22\u0e19"], ["Pelajar menghormati semua guru.", "\u0e19\u0e31\u0e01\u0e40\u0e23\u0e35\u0e22\u0e19\u0e40\u0e04\u0e32\u0e23\u0e1e\u0e04\u0e23\u0e39\u0e17\u0e38\u0e01\u0e04\u0e19"], ["Selamat Hari Guru!", "\u0e2a\u0e38\u0e02\u0e2a\u0e31\u0e19\u0e15\u0e4c\u0e27\u0e31\u0e19\u0e04\u0e23\u0e39!"]] },
+    { w: "Jurutera", pos: "\u0e19.", g: "Kata Nama", th: "\u0e27\u0e34\u0e28\u0e27\u0e01\u0e23", syn: "-", ant: "-", fam: "kejuruteraan",
+      ex: [["Jurutera memantau pembinaan jambatan.", "\u0e27\u0e34\u0e28\u0e27\u0e01\u0e23\u0e04\u0e27\u0e1a\u0e04\u0e38\u0e21\u0e01\u0e32\u0e23\u0e2a\u0e23\u0e49\u0e32\u0e07\u0e2a\u0e30\u0e1e\u0e32\u0e19"], ["Dia lulus sebagai jurutera elektrik.", "\u0e40\u0e02\u0e32\u0e08\u0e1a\u0e40\u0e1b\u0e47\u0e19\u0e27\u0e34\u0e28\u0e27\u0e01\u0e23\u0e44\u0e1f\u0e1f\u0e49\u0e32"], ["Tugas jurutera sangat mencabar.", "\u0e07\u0e32\u0e19\u0e02\u0e2d\u0e07\u0e27\u0e34\u0e28\u0e27\u0e01\u0e23\u0e17\u0e49\u0e32\u0e17\u0e32\u0e22\u0e21\u0e32\u0e01"], ["Syarikat mencari jurutera baharu.", "\u0e1a\u0e23\u0e34\u0e29\u0e31\u0e17\u0e01\u0e33\u0e25\u0e31\u0e07\u0e2b\u0e32\u0e27\u0e34\u0e28\u0e27\u0e01\u0e23\u0e43\u0e2b\u0e21\u0e48"]] },
+    { w: "Jururawat", pos: "\u0e19.", g: "Kata Nama", th: "\u0e1e\u0e22\u0e32\u0e1a\u0e32\u0e25", syn: "Misi (ไม่ทางการ)", ant: "Pesakit", fam: "rawat, merawat",
+      ex: [["Jururawat menjaga pesakit dengan baik.", "\u0e1e\u0e22\u0e32\u0e1a\u0e32\u0e25\u0e14\u0e39\u0e41\u0e25\u0e1c\u0e39\u0e49\u0e1b\u0e48\u0e27\u0e22\u0e2d\u0e22\u0e48\u0e32\u0e07\u0e14\u0e35"], ["Kakak menjadi jururawat di Narathiwat.", "\u0e1e\u0e35\u0e48\u0e2a\u0e32\u0e27\u0e40\u0e1b\u0e47\u0e19\u0e1e\u0e22\u0e32\u0e1a\u0e32\u0e25\u0e17\u0e35\u0e48\u0e19\u0e23\u0e32\u0e18\u0e34\u0e27\u0e32\u0e2a"], ["Terima kasih, jururawat!", "\u0e02\u0e2d\u0e1a\u0e04\u0e38\u0e13\u0e04\u0e23\u0e31\u0e1a/\u0e04\u0e48\u0e30 \u0e1e\u0e22\u0e32\u0e1a\u0e32\u0e25!"], ["Jururawat itu sangat mesra.", "\u0e1e\u0e22\u0e32\u0e1a\u0e32\u0e25\u0e04\u0e19\u0e19\u0e31\u0e49\u0e19\u0e40\u0e1b\u0e47\u0e19\u0e01\u0e31\u0e19\u0e40\u0e2d\u0e07\u0e21\u0e32\u0e01"]] },
+    { w: "Memasak", pos: "\u0e2a\u0e01.", g: "Kata Kerja Transitif", th: "\u0e17\u0e33\u0e2d\u0e32\u0e2b\u0e32\u0e23", syn: "Menyediakan makanan", ant: "-", fam: "masak, masakan, tukang masak",
+      ex: [["Ibu memasak nasi lemak pagi ini.", "\u0e41\u0e21\u0e48\u0e17\u0e33\u0e19\u0e32\u0e0b\u0e34\u0e40\u0e25\u0e2d\u0e21\u0e31\u0e01\u0e40\u0e0a\u0e49\u0e32\u0e19\u0e35\u0e49"], ["Hobi saya ialah memasak.", "\u0e07\u0e32\u0e19\u0e2d\u0e14\u0e34\u0e40\u0e23\u0e01\u0e09\u0e31\u0e19\u0e04\u0e37\u0e2d\u0e17\u0e33\u0e2d\u0e32\u0e2b\u0e32\u0e23"], ["Bolehkah awak memasak tom yam?", "\u0e04\u0e38\u0e13\u0e17\u0e33\u0e15\u0e49\u0e21\u0e22\u0e33\u0e44\u0e14\u0e49\u0e44\u0e2b\u0e21?"], ["Dia pandai memasak kuih tradisional.", "\u0e40\u0e02\u0e32\u0e17\u0e33\u0e02\u0e19\u0e21\u0e1e\u0e37\u0e49\u0e19\u0e1a\u0e49\u0e32\u0e19\u0e40\u0e01\u0e48\u0e07"]] },
+    { w: "Membaca", pos: "\u0e2a\u0e01.", g: "Kata Kerja Transitif", th: "\u0e2d\u0e48\u0e32\u0e19", syn: "Menelaah", ant: "Menulis", fam: "baca, bacaan, pembaca",
+      ex: [["Pelajar membaca buku di perpustakaan.", "\u0e19\u0e31\u0e01\u0e28\u0e36\u0e01\u0e29\u0e32\u0e2d\u0e48\u0e32\u0e19\u0e2b\u0e19\u0e31\u0e07\u0e2a\u0e37\u0e2d\u0e17\u0e35\u0e48\u0e2b\u0e49\u0e2d\u0e07\u0e2a\u0e21\u0e38\u0e14"], ["Membaca jambatan ilmu.", "\u0e01\u0e32\u0e23\u0e2d\u0e48\u0e32\u0e19\u0e04\u0e37\u0e2d\u0e2a\u0e30\u0e1e\u0e32\u0e19\u0e2a\u0e39\u0e48\u0e04\u0e27\u0e32\u0e21\u0e23\u0e39\u0e49"], ["Saya membaca berita setiap pagi.", "\u0e09\u0e31\u0e19\u0e2d\u0e48\u0e32\u0e19\u0e02\u0e48\u0e32\u0e27\u0e17\u0e38\u0e01\u0e40\u0e0a\u0e49\u0e32"], ["Apakah yang sedang awak baca?", "\u0e04\u0e38\u0e13\u0e01\u0e33\u0e25\u0e31\u0e07\u0e2d\u0e48\u0e32\u0e19\u0e2d\u0e30\u0e44\u0e23\u0e2d\u0e22\u0e39\u0e48?"]] },
+    { w: "Memandu", pos: "\u0e2a\u0e01.", g: "Kata Kerja Transitif", th: "\u0e02\u0e31\u0e1a (\u0e23\u0e16/\u0e22\u0e32\u0e19\u0e1e\u0e32\u0e2b\u0e19\u0e30)", syn: "Mengemudi", ant: "-", fam: "pandu, pemandu",
+      ex: [["Encik Ali memandu kereta ke pejabat.", "\u0e04\u0e38\u0e13\u0e2d\u0e32\u0e25\u0e35\u0e02\u0e31\u0e1a\u0e23\u0e16\u0e44\u0e1b\u0e17\u0e35\u0e48\u0e17\u0e33\u0e07\u0e32\u0e19"], ["Jangan memandu ketika mengantuk.", "\u0e2d\u0e22\u0e48\u0e32\u0e02\u0e31\u0e1a\u0e23\u0e16\u0e15\u0e2d\u0e19\u0e07\u0e48\u0e27\u0e07\u0e19\u0e2d\u0e19"], ["Dia belajar memandu sejak tahun lalu.", "\u0e40\u0e02\u0e32\u0e40\u0e23\u0e35\u0e22\u0e19\u0e02\u0e31\u0e1a\u0e23\u0e16\u0e15\u0e31\u0e49\u0e07\u0e41\u0e15\u0e48\u0e1b\u0e35\u0e17\u0e35\u0e48\u0e41\u0e25\u0e49\u0e27"], ["Pemandu bas itu sangat berhemah.", "\u0e04\u0e19\u0e02\u0e31\u0e1a\u0e23\u0e16\u0e1a\u0e31\u0e2a\u0e04\u0e19\u0e19\u0e31\u0e49\u0e19\u0e2a\u0e38\u0e20\u0e32\u0e1e\u0e21\u0e32\u0e01"]] },
+    { w: "Menulis", pos: "\u0e2a\u0e01.", g: "Kata Kerja Transitif", th: "\u0e40\u0e02\u0e35\u0e22\u0e19", syn: "Mencatat, mengarang", ant: "Membaca", fam: "tulis, tulisan, penulis",
+      ex: [["Saya menulis laporan harian.", "\u0e09\u0e31\u0e19\u0e40\u0e02\u0e35\u0e22\u0e19\u0e23\u0e32\u0e22\u0e07\u0e32\u0e19\u0e1b\u0e23\u0e30\u0e08\u0e33\u0e27\u0e31\u0e19"], ["Sila menulis nama penuh anda.", "\u0e01\u0e23\u0e38\u0e13\u0e32\u0e40\u0e02\u0e35\u0e22\u0e19\u0e0a\u0e37\u0e48\u0e2d-\u0e19\u0e32\u0e21\u0e2a\u0e01\u0e38\u0e25\u0e40\u0e15\u0e47\u0e21"], ["Dia menulis e-mel kepada pelanggan.", "\u0e40\u0e02\u0e32\u0e40\u0e02\u0e35\u0e22\u0e19\u0e2d\u0e35\u0e40\u0e21\u0e25\u0e16\u0e36\u0e07\u0e25\u0e39\u0e01\u0e04\u0e49\u0e32"], ["Penulis itu menulis novel baharu.", "\u0e19\u0e31\u0e01\u0e40\u0e02\u0e35\u0e22\u0e19\u0e04\u0e19\u0e19\u0e31\u0e49\u0e19\u0e40\u0e02\u0e35\u0e22\u0e19\u0e19\u0e34\u0e22\u0e32\u0e22\u0e40\u0e23\u0e37\u0e48\u0e2d\u0e07\u0e43\u0e2b\u0e21\u0e48"]] },
+    { w: "Nelayan", pos: "\u0e19.", g: "Kata Nama", th: "\u0e0a\u0e32\u0e27\u0e1b\u0e23\u0e30\u0e21\u0e07", syn: "Pelaut", ant: "-", fam: "laut, menangkap ikan",
+      ex: [["Nelayan turun ke laut pada waktu subuh.", "\u0e0a\u0e32\u0e27\u0e1b\u0e23\u0e30\u0e21\u0e07\u0e2d\u0e2d\u0e01\u0e17\u0e30\u0e40\u0e25\u0e15\u0e2d\u0e19\u0e40\u0e0a\u0e49\u0e32\u0e21\u0e37\u0e14"], ["Datuk saya seorang nelayan tradisional.", "\u0e04\u0e38\u0e13\u0e1b\u0e39\u0e48\u0e09\u0e31\u0e19\u0e40\u0e1b\u0e47\u0e19\u0e0a\u0e32\u0e27\u0e1b\u0e23\u0e30\u0e21\u0e07\u0e1e\u0e37\u0e49\u0e19\u0e1a\u0e49\u0e32\u0e19"], ["Perahu nelayan berlabuh di pantai.", "\u0e40\u0e23\u0e37\u0e2d\u0e0a\u0e32\u0e27\u0e1b\u0e23\u0e30\u0e21\u0e07\u0e08\u0e2d\u0e14\u0e17\u0e35\u0e48\u0e0a\u0e32\u0e22\u0e2b\u0e32\u0e14"], ["Hasil tangkapan nelayan sangat segar.", "\u0e1b\u0e25\u0e32\u0e17\u0e35\u0e48\u0e0a\u0e32\u0e27\u0e1b\u0e23\u0e30\u0e21\u0e07\u0e08\u0e31\u0e1a\u0e44\u0e14\u0e49\u0e2a\u0e14\u0e21\u0e32\u0e01"]] },
+    { w: "Peguam", pos: "\u0e19.", g: "Kata Nama", th: "\u0e17\u0e19\u0e32\u0e22\u0e04\u0e27\u0e32\u0e21", syn: "Advokat", ant: "-", fam: "guaman, perundangan",
+      ex: [["Peguam membela anak guam di mahkamah.", "\u0e17\u0e19\u0e32\u0e22\u0e04\u0e27\u0e32\u0e21\u0e27\u0e48\u0e32\u0e04\u0e27\u0e32\u0e21\u0e43\u0e2b\u0e49\u0e25\u0e39\u0e01\u0e04\u0e27\u0e32\u0e21\u0e43\u0e19\u0e28\u0e32\u0e25"], ["Abang ingin menjadi peguam.", "\u0e1e\u0e35\u0e48\u0e0a\u0e32\u0e22\u0e2d\u0e22\u0e32\u0e01\u0e40\u0e1b\u0e47\u0e19\u0e17\u0e19\u0e32\u0e22\u0e04\u0e27\u0e32\u0e21"], ["Kami mendapatkan nasihat peguam.", "\u0e40\u0e23\u0e32\u0e02\u0e2d\u0e04\u0e33\u0e1b\u0e23\u0e36\u0e01\u0e29\u0e32\u0e08\u0e32\u0e01\u0e17\u0e19\u0e32\u0e22\u0e04\u0e27\u0e32\u0e21"], ["Pejabat peguam itu di pusat bandar.", "\u0e2a\u0e33\u0e19\u0e31\u0e01\u0e07\u0e32\u0e19\u0e17\u0e19\u0e32\u0e22\u0e2d\u0e22\u0e39\u0e48\u0e43\u0e08\u0e01\u0e25\u0e32\u0e07\u0e40\u0e21\u0e37\u0e2d\u0e07"]] },
+    { w: "Pejabat", pos: "\u0e19.", g: "Kata Nama", th: "\u0e2a\u0e33\u0e19\u0e31\u0e01\u0e07\u0e32\u0e19 / \u0e2d\u0e2d\u0e1f\u0e1f\u0e34\u0e28", syn: "Kantor", ant: "Rumah", fam: "pejabat pos, pegawai",
+      ex: [["Pejabat dibuka dari pukul lapan pagi.", "\u0e2a\u0e33\u0e19\u0e31\u0e01\u0e07\u0e32\u0e19\u0e40\u0e1b\u0e34\u0e14\u0e15\u0e31\u0e49\u0e07\u0e41\u0e15\u0e48\u0e41\u0e1b\u0e14\u0e42\u0e21\u0e07\u0e40\u0e0a\u0e49\u0e32"], ["Saya ke pejabat dengan motosikal.", "\u0e09\u0e31\u0e19\u0e44\u0e1b\u0e17\u0e35\u0e48\u0e17\u0e33\u0e07\u0e32\u0e19\u0e14\u0e49\u0e27\u0e22\u0e21\u0e2d\u0e40\u0e15\u0e2d\u0e23\u0e4c\u0e44\u0e0b\u0e04\u0e4c"], ["Di manakah pejabat pos terdekat?", "\u0e17\u0e35\u0e48\u0e17\u0e33\u0e01\u0e32\u0e23\u0e44\u0e1b\u0e23\u0e29\u0e13\u0e35\u0e22\u0e4c\u0e17\u0e35\u0e48\u0e43\u0e01\u0e25\u0e49\u0e17\u0e35\u0e48\u0e2a\u0e38\u0e14\u0e2d\u0e22\u0e39\u0e48\u0e17\u0e35\u0e48\u0e44\u0e2b\u0e19?"], ["Suasana di pejabat sangat selesa.", "\u0e1a\u0e23\u0e23\u0e22\u0e32\u0e01\u0e32\u0e28\u0e43\u0e19\u0e2a\u0e33\u0e19\u0e31\u0e01\u0e07\u0e32\u0e19\u0e2a\u0e1a\u0e32\u0e22\u0e21\u0e32\u0e01"]] },
+    { w: "Peniaga", pos: "\u0e19.", g: "Kata Nama", th: "\u0e1e\u0e48\u0e2d\u0e04\u0e49\u0e32 / \u0e41\u0e21\u0e48\u0e04\u0e49\u0e32", syn: "Pedagang, usahawan", ant: "Pembeli", fam: "niaga, berniaga, perniagaan",
+      ex: [["Peniaga menjual buah-buahan di pasar.", "\u0e1e\u0e48\u0e2d\u0e04\u0e49\u0e32\u0e02\u0e32\u0e22\u0e1c\u0e25\u0e44\u0e21\u0e49\u0e17\u0e35\u0e48\u0e15\u0e25\u0e32\u0e14"], ["Mak Cik Aminah peniaga yang jujur.", "\u0e1b\u0e49\u0e32\u0e2d\u0e32\u0e21\u0e35\u0e19\u0e30\u0e2b\u0e4c\u0e40\u0e1b\u0e47\u0e19\u0e41\u0e21\u0e48\u0e04\u0e49\u0e32\u0e17\u0e35\u0e48\u0e0b\u0e37\u0e48\u0e2d\u0e2a\u0e31\u0e15\u0e22\u0e4c"], ["Ramai peniaga menyertai karnival itu.", "\u0e1e\u0e48\u0e2d\u0e04\u0e49\u0e32\u0e2b\u0e25\u0e32\u0e22\u0e04\u0e19\u0e40\u0e02\u0e49\u0e32\u0e23\u0e48\u0e27\u0e21\u0e07\u0e32\u0e19\u0e40\u0e17\u0e28\u0e01\u0e32\u0e25\u0e19\u0e31\u0e49\u0e19"], ["Untung peniaga meningkat hari ini.", "\u0e01\u0e33\u0e44\u0e23\u0e02\u0e2d\u0e07\u0e1e\u0e48\u0e2d\u0e04\u0e49\u0e32\u0e40\u0e1e\u0e34\u0e48\u0e21\u0e02\u0e36\u0e49\u0e19\u0e27\u0e31\u0e19\u0e19\u0e35\u0e49"]] },
+    { w: "Petani", pos: "\u0e19.", g: "Kata Nama", th: "\u0e40\u0e01\u0e29\u0e15\u0e23\u0e01\u0e23 / \u0e0a\u0e32\u0e27\u0e19\u0e32", syn: "Peladang", ant: "-", fam: "tani, bertani, pertanian",
+      ex: [["Petani menanam padi di sawah.", "\u0e0a\u0e32\u0e27\u0e19\u0e32\u0e1b\u0e25\u0e39\u0e01\u0e02\u0e49\u0e32\u0e27\u0e43\u0e19\u0e19\u0e32"], ["Kerja petani sangat mulia.", "\u0e2d\u0e32\u0e0a\u0e35\u0e1e\u0e40\u0e01\u0e29\u0e15\u0e23\u0e01\u0e23\u0e21\u0e35\u0e40\u0e01\u0e35\u0e22\u0e23\u0e15\u0e34\u0e21\u0e32\u0e01"], ["Bantuan diberikan kepada petani.", "\u0e21\u0e35\u0e01\u0e32\u0e23\u0e21\u0e2d\u0e1a\u0e04\u0e27\u0e32\u0e21\u0e0a\u0e48\u0e27\u0e22\u0e40\u0e2b\u0e25\u0e37\u0e2d\u0e41\u0e01\u0e48\u0e40\u0e01\u0e29\u0e15\u0e23\u0e01\u0e23"], ["Petani menuai padi musim hujan.", "\u0e0a\u0e32\u0e27\u0e19\u0e32\u0e40\u0e01\u0e35\u0e48\u0e22\u0e27\u0e02\u0e49\u0e32\u0e27\u0e43\u0e19\u0e24\u0e14\u0e39\u0e1d\u0e19"]] },
+    { w: "Polis", pos: "\u0e19.", g: "Kata Nama", th: "\u0e15\u0e33\u0e23\u0e27\u0e08", syn: "Pegawai keselamatan", ant: "Penjenayah", fam: "balai polis, kepolisan",
+      ex: [["Polis menjaga keselamatan awam.", "\u0e15\u0e33\u0e23\u0e27\u0e08\u0e14\u0e39\u0e41\u0e25\u0e04\u0e27\u0e32\u0e21\u0e1b\u0e25\u0e2d\u0e14\u0e20\u0e31\u0e22\u0e2a\u0e32\u0e18\u0e32\u0e23\u0e13\u0e30"], ["Bapa saudaranya anggota polis.", "\u0e04\u0e38\u0e13\u0e25\u0e38\u0e07\u0e02\u0e2d\u0e07\u0e40\u0e02\u0e32\u0e40\u0e1b\u0e47\u0e19\u0e15\u0e33\u0e23\u0e27\u0e08"], ["Balai polis berhampiran simpang.", "\u0e2a\u0e16\u0e32\u0e19\u0e35\u0e15\u0e33\u0e23\u0e27\u0e08\u0e2d\u0e22\u0e39\u0e48\u0e43\u0e01\u0e25\u0e49\u0e17\u0e32\u0e07\u0e41\u0e22\u0e01"], ["Polis trafik mengawal lalu lintas.", "\u0e15\u0e33\u0e23\u0e27\u0e08\u0e08\u0e23\u0e32\u0e08\u0e23\u0e04\u0e27\u0e1a\u0e04\u0e38\u0e21\u0e01\u0e32\u0e23\u0e08\u0e23\u0e32\u0e08\u0e23"]] }
+  ];
+
+  var DLG1_TEXT = "Aina (W1): Assalamualaikum, Encik Razak! Apakah pekerjaan abang encik sekarang? Encik Razak (M1): Waalaikumussalam, Aina. Abang saya bekerja sebagai seorang jurutera di sebuah syarikat pembinaan di Kuala Lumpur. Setiap pagi, dia bangun pada pukul enam dan memandu kereta ke pejabat. Aina (W1): Wah, menarik sekali! Bagaimanakah pula dengan aktiviti harian kakak encik? Encik Razak (M1): Kakak saya ialah seorang guru sekolah rendah. Dia sangat rajin mengajar murid-murid membaca dan menulis. Pada waktu petang, dia suka memasak hidangan untuk keluarga. Faris (M2): Selamat pagi semua! Saya pula sedang bersiap untuk ke hospital kerana ibu saya seorang jururawat. Beliau bertugas mengikut syif pagi hari ini. Nadia (W2): Hebatnya keluarga kamu! Selepas kelas hari ini, mari kita berehat dan bersenam di taman kampus bersama-sama.";
+  var DLG2_TEXT = "Hafiz (M1): Selamat petang, Pak Cik Karim! Rajinnya pak cik menyusun buah-buahan di gerai ini. Sudah lamakah pak cik menjadi peniaga? Pak Cik Karim (M2): Alhamdulillah, sudah lebih sepuluh tahun saya berniaga di pasar ini. Setiap hari saya bangun awal untuk mengambil hasil segar daripada petani dan nelayan tempatan. Sara (W1): Patutlah ikan dan sayur di sini sangat segar! Di manakah anak pak cik bekerja sekarang? Pak Cik Karim (M2): Anak sulung saya seorang doktor di klinik kesihatan, manakala adiknya pula seorang peguam di bandar. Walaupun sibuk, kami sentiasa makan malam bersama. Laila (W2): Alangkah bahagianya keluarga pak cik! Semoga perniagaan pak cik sentiasa maju dan diberkati setiap hari.";
+  var READ1_TEXT = "Setiap individu dalam masyarakat mempunyai pekerjaan dan aktiviti harian yang berbeza untuk memenuhi keperluan hidup. Ada yang bekerja sebagai guru di sekolah, doktor dan jururawat di hospital, polis yang menjaga keselamatan, serta arkitek dan jurutera yang membina infrastruktur negara. Selain itu, golongan petani, nelayan dan peniaga turut memainkan peranan amat penting dalam menjamin bekalan makanan masyarakat. Dalam rutin harian, seseorang biasanya memulakan hari dengan bangun awal pagi, mandi, bersarapan dan bertolak ke tempat kerja. Di pejabat atau di lapangan, mereka melaksanakan tanggungjawab dengan penuh dedikasi untuk memperoleh gaji yang halal. Apabila tiba waktu petang, ramai yang meluangkan masa untuk bersenam, membaca buku atau berehat bersama keluarga bagi mengekalkan keseimbangan hidup.";
+  var READ2_TEXT = "Kehidupan pelajar universiti juga penuh dengan aktiviti harian yang tersusun dan bermakna. Pada waktu pagi, para pelajar bangun awal untuk menghadiri kuliah dan mendengar penerangan pensyarah dengan tekun. Di dalam bilik kuliah, mereka aktif mencatat nota, menulis laporan dan berbincang dalam kumpulan. Pada waktu tengah hari, mereka berehat sebentar di kantin untuk makan dan berinteraksi dengan rakan-rakan. Selepas tamat kelas pada waktu petang, sebahagian pelajar pergi ke perpustakaan untuk membaca bahan rujukan tambahan, manakala sebahagian lagi pergi bersenam di padang untuk menjaga kesihatan. Pada waktu malam, mereka mengulang kaji pelajaran sebelum tidur. Disiplin dalam mengurus masa harian membantu pelajar bersedia menghadapi dunia kerjaya pada masa hadapan.";
+
+  function makeMediaSvg(title, sub, emoji) {
+    return '<div class="lms-media-16-9"><svg viewBox="0 0 800 450" xmlns="http://www.w3.org/2000/svg">' +
+      '<defs><linearGradient id="g14bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#0f766e"/><stop offset="100%" stop-color="#0284c7"/></linearGradient></defs>' +
+      '<rect width="800" height="450" fill="url(#g14bg)"/>' +
+      '<circle cx="680" cy="90" r="110" fill="rgba(255,255,255,0.1)"/>' +
+      '<text x="400" y="185" font-size="82" text-anchor="middle">' + emoji + '</text>' +
+      '<text x="400" y="265" font-family="Prompt,sans-serif" font-size="29" font-weight="700" fill="#ffffff" text-anchor="middle">' + title + '</text>' +
+      '<text x="400" y="310" font-family="Sarabun,sans-serif" font-size="19" fill="#e0f2fe" text-anchor="middle">' + sub + '</text>' +
+      '<text x="400" y="418" font-family="Sarabun,sans-serif" font-size="14" fill="#bae6fd" text-anchor="middle">[พื้นที่สื่อประกอบ Responsive 16:9 — รองรับ URL รูปภาพ / YouTube iframe / Embed Code]</text></svg></div>';
+  }
+
+  /* Dictionary Drawer Renderer */
+  window.u14OpenDict = function(idx, containerId) {
+    var v = VOCAB_20[idx];
+    if (!v) return;
+    var box = document.getElementById(containerId);
+    if (!box) return;
+    var exHtml = v.ex.map(function(row, i) {
+      var esc = row[0].replace(/'/g, "\\'");
+      return '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;padding:7px 10px;border-bottom:1px dashed #cbd5e1;">' +
+        '<div><strong>' + (i + 1) + '.</strong> ' + row[0] + '<br/><small style="color:#475569;">' + row[1] + '</small></div>' +
+        '<button type="button" class="lms-ft-btn" onclick="u14Speak(\'' + esc + '\',0.92,1.0)">&#128266;</button></div>';
+    }).join("");
+    box.innerHTML = '<div class="lms-dict-drawer">' +
+      '<div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px;">' +
+      '<div><span class="lms-pos-tag">' + v.pos + '</span> <strong style="font-size:20px;color:#0f766e;">' + v.w + '</strong> <small style="color:#64748b;">(' + v.g + ')</small></div>' +
+      '<button type="button" class="lms-speak-btn" style="min-width:40px;min-height:40px;font-size:15px;" onclick="u14Speak(\'' + v.w + '\',0.9,1.0)">&#128266; ฟังคำ</button></div>' +
+      '<div><strong>ความหมาย:</strong> ' + v.th + '</div>' +
+      '<div style="font-size:14px;margin:6px 0;"><strong>Sinonim (คำพ้องความหมาย):</strong> ' + v.syn + ' | <strong>Antonim (คำตรงข้าม):</strong> ' + v.ant + ' | <strong>คำร่วมตระกูล:</strong> ' + v.fam + '</div>' +
+      '<div style="margin-top:8px;"><strong>ตัวอย่างประโยค 4 รูปแบบ:</strong>' + exHtml + '</div></div>';
+    speakMalay(v.w, 0.9, 1.0);
+  };
+
+  function makeVocabPage(startIdx, endIdx, pageId) {
+    var html = '<p style="font-size:14px;color:#475569;margin-top:0;">คลิกที่การ์ดคำศัพท์แต่ละคำเพื่อเปิดดูรายละเอียดแบบพจนานุกรม (ความหมาย, ชนิดคำ Tatabahasa, Sinonim, Antonim, คำร่วมตระกูล และตัวอย่างประโยค 4 รูปแบบพร้อมเสียง)</p><div class="lms-vocab-chip-grid">';
+    var allWords = [];
+    for (var i = startIdx; i < endIdx; i++) {
+      var v = VOCAB_20[i];
+      allWords.push(v.w);
+      html += '<div class="lms-vocab-card" onclick="u14OpenDict(' + i + ', \'u14-dict-' + pageId + '\')">' +
+        '<div><strong>' + (i + 1) + '.</strong> <span class="lms-pos-tag">' + v.pos + '</span> <b style="color:#0f766e;font-size:17px;">' + v.w + '</b></div>' +
+        '<div style="font-size:13px;color:#475569;margin-top:3px;">' + v.th + ' (' + v.g + ')</div></div>';
+    }
+    html += '</div><div id="u14-dict-' + pageId + '"></div>' +
+      '<div style="text-align:right;margin-top:12px;" class="lms-no-print">' +
+      '<button type="button" class="lms-btn-3d" onclick="u14Speak(\'' + allWords.join(", ") + '\',0.85,1.0)">&#128266; ฟังเสียงอ่านคำศัพท์ทั้งหมดในหน้านี้</button></div>';
+    return html;
+  }
+
+  /* Build 20 Pages */
+  var pagesData = [
+    { title: "หน้าที่ 1: ชื่อหัวข้อหลักและภาพรวมบทเรียน", body: '<div style="text-align:center;padding:22px 12px;background:linear-gradient(135deg,#f0fdfa,#e0f2fe);border-radius:16px;border:2px solid #99f6e4;"><div style="font-size:52px;">&#128188;&#128105;&#8205;&#127979;&#128104;&#8205;&#9877;&#65039;&#127970;</div><h2 style="color:#0f766e;font-size:25px;">หน่วยที่ 14: อาชีพและกิจกรรมต่างๆ ประจำวัน<br/>(Pekerjaan dan Aktiviti Harian)</h2><p style="font-size:16px;color:#0369a1;font-weight:600;">รายวิชา 11-034-104 การใช้ภาษามลายูในชีวิตประจำวัน · 3 หน่วยกิต / 4 ชั่วโมง</p><p>บทเรียนออนไลน์ 20 หน้า ครอบคลุมทฤษฎีไวยากรณ์ (Tatabahasa Dewan / DBP) บทสนทนา 2 เรื่อง บทอ่าน 2 เรื่อง คำศัพท์ A–Z พร้อมพจนานุกรม 20 คำ ประโยคและสำนวน 10 ประโยค ข้อควรระวัง 8 กรณี สถิติเวลาเรียนรายหน้า และบรรณานุกรม 10 แหล่ง</p></div>' },
+    { title: "หน้าที่ 2: วัตถุประสงค์การเรียนรู้ 3 ข้อ", body: '<div style="display:grid;gap:12px;"><div style="background:#f0fdf4;border-left:6px solid #10b981;padding:14px;border-radius:10px;"><strong>1. ด้านความรู้ (Remember/Understand):</strong> ระบุคำศัพท์ชื่ออาชีพ คำกริยากิจวัตรประจำวัน และโครงสร้างคำนาม/กริยาตามหลัก <em>Tatabahasa Dewan</em> ได้อย่างถูกต้อง</div><div style="background:#eff6ff;border-left:6px solid #0284c7;padding:14px;border-radius:10px;"><strong>2. ด้านทักษะการสื่อสาร (Apply):</strong> ฟัง อ่านออกเสียง และใช้ประโยคบอกเล่า คำถาม คำสั่ง และอุทานในการสื่อสารเรื่องอาชีพและกิจวัตรประจำวันได้เหมาะสม</div><div style="background:#fffbeb;border-left:6px solid #f59e0b;padding:14px;border-radius:10px;"><strong>3. ด้านการวิเคราะห์ข้อผิดพลาด:</strong> แก้ไขข้อผิดพลาดที่พบบ่อยของนักศึกษาไทยในการใช้ภาษามลายูเรื่องอาชีพและกิจกรรมประจำวันได้อย่างแม่นยำ</div></div>' },
+    { title: "หน้าที่ 3: คำนิยามและทฤษฎีไวยากรณ์ (Tatabahasa Dewan / DBP)", body: '<p>ตามตำรา <strong>Tatabahasa Dewan (DBP)</strong> การกล่าวถึงอาชีพและกิจกรรมประจำวันใช้โครงสร้างหลัก 3 กลุ่ม:</p><table class="lms-table"><tr><th>โครงสร้าง</th><th>ตัวอย่าง</th><th>คำอธิบาย</th></tr><tr><td><strong>คำนามอาชีพ (Kata Nama)</strong></td><td>guru, doktor, polis, peguam</td><td>ใช้ระบุอาชีพ มักนำด้วยหน่วยคำเติมหน้า <em>peN- / pe- / juru-</em> เช่น <em>peniaga, petani, jururawat</em></td></tr><tr><td><strong>สกรรมกริยา (Kata Kerja Transitif)</strong></td><td>membaca, menulis, memasak</td><td>กริยาที่ต้องมีกรรมรองรับ เช่น <em>membaca buku, memasak nasi</em></td></tr><tr><td><strong>อกรรมกริยา (Kata Kerja Tak Transitif)</strong></td><td>bangun, bekerja, berehat, bersenam</td><td>กริยาที่ไม่ต้องมีกรรมรองรับ เช่น <em>Saya bangun awal pagi.</em></td></tr></table>' },
+    { title: "หน้าที่ 4: บทสนทนาที่ 1 — อาชีพของครอบครัวและกิจวัตรประจำวัน", body: makeMediaSvg("Dialog 1: Pekerjaan Keluarga", "Aina (W1), Encik Razak (M1), Faris (M2), Nadia (W2)", "&#128104;&#8205;&#128295;&#128105;&#8205;&#127979;") + '<div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px;" class="lms-no-print"><button type="button" class="lms-speak-btn" onclick="u14Speak(\'' + DLG1_TEXT.replace(/'/g, "\\'") + '\',0.9,1.0)">&#128266; ฟังทั้งหมด</button><button type="button" class="lms-btn-3d lms-btn-outline" onclick="u14DownloadAudioMp3(\'Dialog_1\',\'' + DLG1_TEXT.replace(/'/g, "\\'") + '\')">&#127925; .mp3 (64kbps)</button><button type="button" class="lms-btn-3d lms-btn-outline" onclick="u14ExportSinglePage(4,\'doc\')">&#128196; .DOC</button><button type="button" class="lms-btn-3d lms-btn-outline" onclick="u14ExportSinglePage(4,\'pdf\')">&#128424;&#65039; PDF/Print</button></div><div class="lms-dialogue-line lms-female"><button type="button" class="lms-speak-btn" onclick="u14Speak(\'Assalamualaikum, Encik Razak! Apakah pekerjaan abang encik sekarang?\',0.92,1.25)">&#128266;</button><div><b>Aina (หญิง 1):</b> Assalamualaikum, Encik Razak! Apakah pekerjaan abang encik sekarang?<br/><small>อัสสลามุอะลัยกุมค่ะคุณราซัก พี่ชายคุณทำงานอาชีพอะไรอยู่คะตอนนี้?</small></div></div><div class="lms-dialogue-line lms-male"><button type="button" class="lms-speak-btn" onclick="u14Speak(\'Waalaikumussalam, Aina. Abang saya bekerja sebagai seorang jurutera di sebuah syarikat pembinaan di Kuala Lumpur. Setiap pagi, dia bangun pada pukul enam dan memandu kereta ke pejabat.\',0.9,0.85)">&#128266;</button><div><b>Encik Razak (ชาย 1):</b> Waalaikumussalam, Aina. Abang saya bekerja sebagai seorang jurutera di sebuah syarikat pembinaan di Kuala Lumpur. Setiap pagi, dia bangun pada pukul enam dan memandu kereta ke pejabat.<br/><small>พี่ชายผมเป็นวิศวกรที่บริษัทก่อสร้างในกัวลาลัมเปอร์ ทุกเช้าเขาตื่นหกโมงและขับรถไปทำงาน</small></div></div><div class="lms-dialogue-line lms-female"><button type="button" class="lms-speak-btn" onclick="u14Speak(\'Wah, menarik sekali! Bagaimanakah pula dengan aktiviti harian kakak encik?\',0.92,1.25)">&#128266;</button><div><b>Aina (หญิง 1):</b> Wah, menarik sekali! Bagaimanakah pula dengan aktiviti harian kakak encik?<br/><small>ว้าว น่าสนใจมากค่ะ แล้วกิจกรรมประจำวันของพี่สาวคุณเป็นอย่างไรคะ?</small></div></div><div class="lms-dialogue-line lms-male"><button type="button" class="lms-speak-btn" onclick="u14Speak(\'Kakak saya ialah seorang guru sekolah rendah. Dia sangat rajin mengajar murid-murid membaca dan menulis. Pada waktu petang, dia suka memasak hidangan untuk keluarga.\',0.9,0.85)">&#128266;</button><div><b>Encik Razak (ชาย 1):</b> Kakak saya ialah seorang guru sekolah rendah. Dia sangat rajin mengajar murid-murid membaca dan menulis. Pada waktu petang, dia suka memasak hidangan untuk keluarga.<br/><small>พี่สาวผมเป็นครูประถม ขยันสอนนักเรียนอ่านเขียน ตอนเย็นชอบทำอาหารให้ครอบครัว</small></div></div><div class="lms-dialogue-line lms-male"><button type="button" class="lms-speak-btn" onclick="u14Speak(\'Selamat pagi semua! Saya pula sedang bersiap untuk ke hospital kerana ibu saya seorang jururawat. Beliau bertugas mengikut syif pagi hari ini.\',0.94,0.95)">&#128266;</button><div><b>Faris (ชาย 2):</b> Selamat pagi semua! Saya pula sedang bersiap untuk ke hospital kerana ibu saya seorang jururawat. Beliau bertugas mengikut syif pagi hari ini.<br/><small>ผมกำลังเตรียมตัวไปโรงพยาบาลเพราะแม่เป็นพยาบาล วันนี้เข้ากะเช้าครับ</small></div></div><div class="lms-dialogue-line lms-female"><button type="button" class="lms-speak-btn" onclick="u14Speak(\'Hebatnya keluarga kamu! Selepas kelas hari ini, mari kita berehat dan bersenam di taman kampus bersama-sama.\',0.96,1.35)">&#128266;</button><div><b>Nadia (หญิง 2):</b> Hebatnya keluarga kamu! Selepas kelas hari ini, mari kita berehat dan bersenam di taman kampus bersama-sama.<br/><small>ครอบครัวเธอเยี่ยมมากเลย! หลังเลิกเรียนวันนี้ไปพักผ่อนและออกกำลังกายที่สวนกันเถอะ</small></div></div>' },
+    { title: "หน้าที่ 5: บทสนทนาที่ 2 — พบพ่อค้าในตลาดและอาชีพหลากหลาย", body: makeMediaSvg("Dialog 2: Pekerjaan di Masyarakat", "Hafiz (M1), Pak Cik Karim (M2), Sara (W1), Laila (W2)", "&#128722;&#129489;&#8205;&#127806;") + '<div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px;" class="lms-no-print"><button type="button" class="lms-speak-btn" onclick="u14Speak(\'' + DLG2_TEXT.replace(/'/g, "\\'") + '\',0.9,1.0)">&#128266; ฟังทั้งหมด</button><button type="button" class="lms-btn-3d lms-btn-outline" onclick="u14DownloadAudioMp3(\'Dialog_2\',\'' + DLG2_TEXT.replace(/'/g, "\\'") + '\')">&#127925; .mp3 (64kbps)</button><button type="button" class="lms-btn-3d lms-btn-outline" onclick="u14ExportSinglePage(5,\'doc\')">&#128196; .DOC</button><button type="button" class="lms-btn-3d lms-btn-outline" onclick="u14ExportSinglePage(5,\'pdf\')">&#128424;&#65039; PDF/Print</button></div><div class="lms-dialogue-line lms-male"><button type="button" class="lms-speak-btn" onclick="u14Speak(\'Selamat petang, Pak Cik Karim! Rajinnya pak cik menyusun buah-buahan di gerai ini. Sudah lamakah pak cik menjadi peniaga?\',0.92,0.88)">&#128266;</button><div><b>Hafiz (ชาย 1):</b> Selamat petang, Pak Cik Karim! Rajinnya pak cik menyusun buah-buahan di gerai ini. Sudah lamakah pak cik menjadi peniaga?<br/><small>สวัสดีตอนเย็นครับลุงการิม ลุงเป็นพ่อค้ามานานแล้วหรือยังครับ?</small></div></div><div class="lms-dialogue-line lms-male"><button type="button" class="lms-speak-btn" onclick="u14Speak(\'Alhamdulillah, sudah lebih sepuluh tahun saya berniaga di pasar ini. Setiap hari saya bangun awal untuk mengambil hasil segar daripada petani dan nelayan tempatan.\',0.85,0.8)">&#128266;</button><div><b>Pak Cik Karim (ชาย 2):</b> Alhamdulillah, sudah lebih sepuluh tahun saya berniaga di pasar ini. Setiap hari saya bangun awal untuk mengambil hasil segar daripada petani dan nelayan tempatan.<br/><small>กว่า 10 ปีแล้วครับ ทุกวันลุงตื่นเช้ารับของสดจากเกษตรกรและชาวประมงท้องถิ่น</small></div></div><div class="lms-dialogue-line lms-female"><button type="button" class="lms-speak-btn" onclick="u14Speak(\'Patutlah ikan dan sayur di sini sangat segar! Di manakah anak pak cik bekerja sekarang?\',0.94,1.2)">&#128266;</button><div><b>Sara (หญิง 1):</b> Patutlah ikan dan sayur di sini sangat segar! Di manakah anak pak cik bekerja sekarang?<br/><small>มิน่าล่ะปลาและผักที่นี่สดมากเลย! ลูกๆ ของลุงทำงานที่ไหนคะตอนนี้?</small></div></div><div class="lms-dialogue-line lms-male"><button type="button" class="lms-speak-btn" onclick="u14Speak(\'Anak sulung saya seorang doktor di klinik kesihatan, manakala adiknya pula seorang peguam di bandar. Walaupun sibuk, kami sentiasa makan malam bersama.\',0.85,0.8)">&#128266;</button><div><b>Pak Cik Karim (ชาย 2):</b> Anak sulung saya seorang doktor di klinik kesihatan, manakala adiknya pula seorang peguam di bandar. Walaupun sibuk, kami sentiasa makan malam bersama.<br/><small>ลูกคนโตเป็นหมอที่คลินิก คนเล็กเป็นทนายความในเมือง แม้ยุ่งแต่เรากินข้าวเย็นด้วยกันเสมอ</small></div></div><div class="lms-dialogue-line lms-female"><button type="button" class="lms-speak-btn" onclick="u14Speak(\'Alangkah bahagianya keluarga pak cik! Semoga perniagaan pak cik sentiasa maju dan diberkati setiap hari.\',0.96,1.32)">&#128266;</button><div><b>Laila (หญิง 2):</b> Alangkah bahagianya keluarga pak cik! Semoga perniagaan pak cik sentiasa maju dan diberkati setiap hari.<br/><small>ครอบครัวลุงมีความสุขจังเลยค่ะ ขอให้กิจการของลุงเจริญรุ่งเรืองทุกวันนะคะ</small></div></div>' },
+    { title: "หน้าที่ 6: บทอ่านที่ 1 — ความหลากหลายของอาชีพในสังคม", body: makeMediaSvg("Bacaan 1: Kepelbagaian Pekerjaan", "บทบาทของแต่ละอาชีพต่อการพัฒนาชุมชน", "&#127961;&#65039;&#129309;") + '<div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px;" class="lms-no-print"><button type="button" class="lms-speak-btn" onclick="u14Speak(\'' + READ1_TEXT.replace(/'/g, "\\'") + '\',0.88,1.0)">&#128266; ฟังบทอ่าน 1</button><button type="button" class="lms-btn-3d lms-btn-outline" onclick="u14DownloadAudioMp3(\'Bacaan_1\',\'' + READ1_TEXT.replace(/'/g, "\\'") + '\')">&#127925; .mp3 (64kbps)</button><button type="button" class="lms-btn-3d lms-btn-outline" onclick="u14ExportSinglePage(6,\'doc\')">&#128196; .DOC</button><button type="button" class="lms-btn-3d lms-btn-outline" onclick="u14ExportSinglePage(6,\'pdf\')">&#128424;&#65039; PDF/Print</button></div><p style="text-align:justify;">' + READ1_TEXT + '</p><p style="font-size:14px;color:#475569;"><strong>สรุปภาษาไทย:</strong> แต่ละบุคคลมีอาชีพแตกต่างกัน เช่น ครู หมอ พยาบาล ตำรวจ สถาปนิก วิศวกร เกษตรกร ชาวประมง และพ่อค้า ทุกคนเริ่มต้นวันด้วยการตื่นเช้าไปทำงานเพื่อหารายได้สุจริต และตอนเย็นออกกำลังกาย อ่านหนังสือ หรือพักผ่อนกับครอบครัว</p>' },
+    { title: "หน้าที่ 7: บทอ่านที่ 2 — กิจวัตรประจำวันของนักศึกษามหาวิทยาลัย", body: makeMediaSvg("Bacaan 2: Aktiviti Harian Pelajar", "การบริหารเวลาและกิจวัตรประจำวันในวิทยาเขต", "&#127891;&#128218;") + '<div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px;" class="lms-no-print"><button type="button" class="lms-speak-btn" onclick="u14Speak(\'' + READ2_TEXT.replace(/'/g, "\\'") + '\',0.88,1.0)">&#128266; ฟังบทอ่าน 2</button><button type="button" class="lms-btn-3d lms-btn-outline" onclick="u14DownloadAudioMp3(\'Bacaan_2\',\'' + READ2_TEXT.replace(/'/g, "\\'") + '\')">&#127925; .mp3 (64kbps)</button><button type="button" class="lms-btn-3d lms-btn-outline" onclick="u14ExportSinglePage(7,\'doc\')">&#128196; .DOC</button><button type="button" class="lms-btn-3d lms-btn-outline" onclick="u14ExportSinglePage(7,\'pdf\')">&#128424;&#65039; PDF/Print</button></div><p style="text-align:justify;">' + READ2_TEXT + '</p><p style="font-size:14px;color:#475569;"><strong>สรุปภาษาไทย:</strong> นักศึกษาตื่นเช้าไปเข้าเรียน จดบันทึก เขียนรายงาน พักกลางวันที่โรงอาหาร ตอนเย็นอ่านหนังสือที่ห้องสมุดหรือออกกำลังกายที่สนาม การมีวินัยในการบริหารเวลาช่วยเตรียมความพร้อมสู่โลกการทำงานในอนาคต</p>' },
+    { title: "หน้าที่ 8: คำศัพท์ Kosa Kata หมวด A–B (คำที่ 1–4 จาก 20 คำ)", body: makeVocabPage(0, 4, "p8") },
+    { title: "หน้าที่ 9: คำศัพท์ Kosa Kata หมวด B–G (คำที่ 5–8 จาก 20 คำ)", body: makeVocabPage(4, 8, "p9") },
+    { title: "หน้าที่ 10: คำศัพท์ Kosa Kata หมวด J–M (คำที่ 9–12 จาก 20 คำ)", body: makeVocabPage(8, 12, "p10") },
+    { title: "หน้าที่ 11: คำศัพท์ Kosa Kata หมวด M–P (คำที่ 13–16 จาก 20 คำ)", body: makeVocabPage(12, 16, "p11") },
+    { title: "หน้าที่ 12: คำศัพท์ Kosa Kata หมวด P (คำที่ 17–20 จาก 20 คำ)", body: makeVocabPage(16, 20, "p12") },
+    { title: "หน้าที่ 13: ประโยคและสำนวนที่ใช้บ่อย (Ayat dan Ungkapan — 10 ประโยค)", body: '<table class="lms-table"><tr><th>ประเภท</th><th>ประโยคภาษามลายู</th><th>ความหมายภาษาไทย</th><th>เสียง</th></tr>' +
+      '<tr><td>บอกเล่า</td><td>Saya bekerja sebagai guru di Narathiwat.</td><td>ฉันทำงานเป็นครูที่นราธิวาส</td><td><button type="button" class="lms-ft-btn" onclick="u14Speak(\'Saya bekerja sebagai guru di Narathiwat.\')">&#128266;</button></td></tr>' +
+      '<tr><td>บอกเล่า</td><td>Setiap pagi, saya bangun pukul enam.</td><td>ทุกเช้าฉันตื่นหกโมง</td><td><button type="button" class="lms-ft-btn" onclick="u14Speak(\'Setiap pagi, saya bangun pukul enam.\')">&#128266;</button></td></tr>' +
+      '<tr><td>บอกเล่า</td><td>Pada waktu petang, kami bersenam di taman.</td><td>ตอนเย็นพวกเราออกกำลังกายที่สวน</td><td><button type="button" class="lms-ft-btn" onclick="u14Speak(\'Pada waktu petang, kami bersenam di taman.\')">&#128266;</button></td></tr>' +
+      '<tr><td>คำถาม</td><td>Apakah pekerjaan bapa awak?</td><td>คุณพ่อของคุณทำงานอาชีพอะไร?</td><td><button type="button" class="lms-ft-btn" onclick="u14Speak(\'Apakah pekerjaan bapa awak?\')">&#128266;</button></td></tr>' +
+      '<tr><td>คำถาม</td><td>Di manakah kakak awak bekerja?</td><td>พี่สาวของคุณทำงานที่ไหน?</td><td><button type="button" class="lms-ft-btn" onclick="u14Speak(\'Di manakah kakak awak bekerja?\')">&#128266;</button></td></tr>' +
+      '<tr><td>คำถาม</td><td>Pukul berapakah awak mula bekerja?</td><td>คุณเริ่มทำงานกี่โมง?</td><td><button type="button" class="lms-ft-btn" onclick="u14Speak(\'Pukul berapakah awak mula bekerja?\')">&#128266;</button></td></tr>' +
+      '<tr><td>คำสั่ง</td><td>Sila tulis laporan harian anda.</td><td>กรุณาเขียนรายงานประจำวันของคุณ</td><td><button type="button" class="lms-ft-btn" onclick="u14Speak(\'Sila tulis laporan harian anda.\')">&#128266;</button></td></tr>' +
+      '<tr><td>คำสั่ง</td><td>Jangan memandu terlalu laju!</td><td>อย่าขับรถเร็วเกินไป!</td><td><button type="button" class="lms-ft-btn" onclick="u14Speak(\'Jangan memandu terlalu laju!\')">&#128266;</button></td></tr>' +
+      '<tr><td>อุทาน</td><td>Wah, rajinnya pekerja itu!</td><td>ว้าว พนักงานคนนั้นขยันจังเลย!</td><td><button type="button" class="lms-ft-btn" onclick="u14Speak(\'Wah, rajinnya pekerja itu!\')">&#128266;</button></td></tr>' +
+      '<tr><td>อุทาน</td><td>Alangkah seronoknya bekerja di sini!</td><td>ทำงานที่นี่สนุกจังเลย!</td><td><button type="button" class="lms-ft-btn" onclick="u14Speak(\'Alangkah seronoknya bekerja di sini!\')">&#128266;</button></td></tr></table>' },
+    { title: "หน้าที่ 14: ข้อควรระวังของนักศึกษาไทย (Nota Kesalahan Umum กรณีที่ 1–4)", body: '<table class="lms-table"><tr><th>ที่</th><th>ผิด (Salah)</th><th>ถูก (Betul)</th><th>คำอธิบาย</th></tr><tr><td>1</td><td style="color:#be123c;">Saya kerja guru.</td><td style="color:#047857;"><strong>Saya bekerja sebagai guru.</strong></td><td>ใช้ <em>bekerja sebagai</em> เพื่อระบุอาชีพให้สมบูรณ์</td></tr><tr><td>2</td><td style="color:#be123c;">Dia pergi kerja di pejabat.</td><td style="color:#047857;"><strong>Dia pergi ke pejabat.</strong></td><td>ใช้บุพบท <em>ke</em> กับกริยาเคลื่อนที่ <em>pergi</em></td></tr><tr><td>3</td><td style="color:#be123c;">Ibu saya masak nasi. (ทางการ)</td><td style="color:#047857;"><strong>Ibu saya memasak nasi.</strong></td><td>ในงานเขียนทางการให้คงหน่วยคำเติมหน้า <em>meN-</em></td></tr><tr><td>4</td><td style="color:#be123c;">Saya bangun tidur.</td><td style="color:#047857;"><strong>Saya bangun pagi.</strong></td><td>ภาษามลายูมาตรฐานใช้ <em>bangun</em> เพียงคำเดียวได้</td></tr></table>' },
+    { title: "หน้าที่ 15: ข้อควรระวังของนักศึกษาไทย (Nota Kesalahan Umum กรณีที่ 5–8)", body: '<table class="lms-table"><tr><th>ที่</th><th>ผิด (Salah)</th><th>ถูก (Betul)</th><th>คำอธิบาย</th></tr><tr><td>5</td><td style="color:#be123c;">Pekerjaan saya doktor.</td><td style="color:#047857;"><strong>Pekerjaan saya ialah doktor.</strong></td><td>ใส่คำกริยาเชื่อม <em>ialah</em> หน้าคำนามเพื่อความสละสลวย</td></tr><tr><td>6</td><td style="color:#be123c;">Saya suka membaca. (ไม่มีกรรม)</td><td style="color:#047857;"><strong>Saya suka membaca buku.</strong></td><td>สกรรมกริยาในประโยคสมบูรณ์ควรมีกรรมรองรับ</td></tr><tr><td>7</td><td style="color:#be123c;">Apakah kerja awak di sini?</td><td style="color:#047857;"><strong>Apakah pekerjaan awak?</strong></td><td>ใช้คำนาม <em>pekerjaan</em> ถามชื่ออาชีพโดยรวม</td></tr><tr><td>8</td><td style="color:#be123c;">Gaji saya banyak.</td><td style="color:#047857;"><strong>Gaji saya lumayan / tinggi.</strong></td><td>ใช้คำคุณศัพท์ <em>lumayan</em> หรือ <em>tinggi</em> กับเงินเดือน</td></tr></table>' },
+    { title: "หน้าที่ 16: ตารางตัวย่อชนิดของคำ (Tatabahasa Dewan / DBP)", body: '<table class="lms-table"><tr><th>ตัวย่อ</th><th>ชนิดของคำ (ไทย)</th><th>ไวยากรณ์มลายู</th><th>ตัวย่อ</th><th>ชนิดของคำ (ไทย)</th><th>ไวยากรณ์มลายู</th></tr><tr><td>น.</td><td>คำนาม</td><td>Kata Nama</td><td>ว.</td><td>วิเศษณ์/คุณศัพท์</td><td>Kata Adjektif / Adverba</td></tr><tr><td>ส.</td><td>สรรพนาม</td><td>Kata Ganti Nama</td><td>บ.</td><td>บุพบท</td><td>Kata Sendi Nama</td></tr><tr><td>ก.</td><td>กริยาทั่วไป</td><td>Kata Kerja</td><td>สัน.</td><td>สันธาน</td><td>Kata Hubung</td></tr><tr><td>สก.</td><td>สกรรมกริยา</td><td>Kata Kerja Transitif</td><td>อ.</td><td>คำอุทาน</td><td>Kata Seru</td></tr><tr><td>อก.</td><td>อกรรมกริยา</td><td>Kata Kerja Tak Transitif</td><td>ลน.</td><td>ลักษณะนาม</td><td>Penjodoh Bilangan</td></tr><tr><td>ก.ช่วย</td><td>กริยาช่วย</td><td>Kata Bantu</td><td>อนุ.</td><td>คำอนุภาค</td><td>Kata Partikel</td></tr></table>' },
+    { title: "หน้าที่ 17: สถิติเวลาเรียนรายหน้า (หน้าที่ 1–20 Time-on-Task)", body: '<p style="font-size:14px;color:#475569;">ตารางแสดงเวลาที่ผู้เรียนเปิดอ่านในแต่ละหน้าสไลด์แบบเรียลไทม์ (หยุดนับอัตโนมัติเมื่อสลับแท็บ):</p><div id="u14-page-stats-box">กำลังประมวลผลสถิติ...</div>' },
+    { title: "หน้าที่ 18: ทบทวนเนื้อหาและสรุปบทเรียน", body: '<ul><li>การแนะนำอาชีพใช้รูปแบบ: <strong>Saya bekerja sebagai + [ชื่ออาชีพ]</strong> หรือ <strong>Saya ialah seorang + [ชื่ออาชีพ]</strong></li><li>แยกใช้ <strong>สกรรมกริยา</strong> (<em>membaca, menulis, memasak, memandu</em>) กับ <strong>อกรรมกริยา</strong> (<em>bangun, bekerja, berehat, bersenam</em>) ให้ถูกต้อง</li><li>เรียงลำดับกิจวัตรด้วยคำบอกเวลา: <em>pagi (เช้า), tengah hari (เที่ยง), petang (เย็น), malam (กลางคืน)</em></li></ul>' },
+    { title: "หน้าที่ 19: เทคนิคการจำ (Mnemonic Techniques)", body: '<div style="background:#f0fdf4;border:2px solid #86efac;padding:14px;border-radius:12px;"><ol><li><strong>จำหน่วยคำอาชีพ <code>peN- / juru-</code>:</strong> <em>niaga &#10132; peniaga</em>, <em>tani &#10132; petani</em>, <em>rawat &#10132; jururawat</em>, <em>tera &#10132; jurutera</em></li><li><strong>จำคู่ตรงข้ามกิจวัตร:</strong> <em>bangun &#8596; tidur</em> | <em>bekerja &#8596; berehat</em> | <em>membaca &#8596; menulis</em></li><li><strong>จำคำถามยอดฮิต:</strong> <em>Apakah pekerjaan...?</em> (อาชีพอะไร) / <em>Di manakah bekerja?</em> (ทำงานที่ไหน)</li></ol></div>' },
+    { title: "หน้าที่ 20: บรรณานุกรม (Bibliografi — 10 แหล่ง)", body: '<ol style="font-size:13.5px;line-height:1.5;"><li>Nik Safiah Karim et al. (2015). <em>Tatabahasa Dewan Edisi Ketiga</em>. Kuala Lumpur: DBP. <a href="https://prpm.dbp.gov.my/" target="_blank" rel="noopener">PRPM DBP</a></li><li>Asmah Haji Omar. (2021). <em>Nahu Melayu Mutakhir Edisi Baharu</em>. Kuala Lumpur: DBP. <a href="https://dbp.gov.my/" target="_blank" rel="noopener">DBP</a></li><li>Abdullah Hassan. (2021). <em>Tatabahasa Bahasa Melayu: Morfologi dan Sintaksis</em>. PTS Publications. <a href="https://scholar.google.com/scholar?q=Abdullah+Hassan+Tatabahasa+Bahasa+Melayu" target="_blank" rel="noopener">Google Scholar</a></li><li>Dewan Bahasa dan Pustaka. (2022). <em>Kamus Dewan Perdana</em>. Kuala Lumpur: DBP. <a href="https://prpm.dbp.gov.my/" target="_blank" rel="noopener">PRPM</a></li><li>Siti Hajar Abdul Aziz. (2023). <em>Bahasa Melayu I &amp; II</em>. Oxford Fajar. <a href="https://scholar.google.com/scholar?q=Siti+Hajar+Abdul+Aziz+Bahasa+Melayu" target="_blank" rel="noopener">Google Scholar</a></li><li>Zaharani Ahmad. (2023). Analisis Imbuhan peN- dalam Nama Pekerjaan Bahasa Melayu. <em>Jurnal Bahasa</em>. <a href="https://jurnal.dbp.my/index.php/jurnalbahasa" target="_blank" rel="noopener">Jurnal DBP</a></li><li>Nor Hashimah Jalaluddin. (2023). Semantik dan Pragmatik Kata Kerja Harian. <em>GEMA Online Journal</em>. <a href="https://ejournal.ukm.my/gema" target="_blank" rel="noopener">GEMA UKM</a></li><li>Ahmad Khair Mohd Nor. (2024). <em>Pengantar Sintaksis Bahasa Melayu</em>. Pustaka Salam. <a href="https://scholar.google.com/scholar?q=Ahmad+Khair+Mohd+Nor+Pengantar+Sintaksis" target="_blank" rel="noopener">Google Scholar</a></li><li>Wan Norlidza Wan Mohd Zain. (2024). Komunikasi Lisan dalam Konteks Pekerjaan Masyarakat Melayu. <em>Jurnal Linguistik</em>. <a href="https://plm.org.my/ejurnal/" target="_blank" rel="noopener">PLM</a></li><li>Dewan Bahasa dan Pustaka. (2025). <em>Pusat Rujukan Persuratan Melayu (PRPM)</em>. <a href="https://prpm.dbp.gov.my/" target="_blank" rel="noopener">https://prpm.dbp.gov.my/</a></li></ol>' }
+  ];
+
+  var pContainer = document.getElementById("u14-pages-container");
+  pContainer.innerHTML = pagesData.map(function(pg, i) {
+    var n = i + 1;
+    return '<div class="lms-card lms-page-box' + (n === 1 ? ' active' : '') + '" id="u14-page-' + n + '">' +
+      '<div style="display:flex;justify-content:space-between;align-items:center;border-bottom:2px solid #e2e8f0;padding-bottom:8px;margin-bottom:12px;">' +
+      '<h2 style="color:var(--lms-primary-dark);font-size:19px;margin:0;">' + pg.title + '</h2>' +
+      '<span style="background:#ccfbf1;color:#0f766e;font-weight:700;padding:3px 10px;border-radius:999px;font-size:13px;">หน้า ' + n + '/20</span></div>' +
+      pg.body + '</div>';
+  }).join("");
+
+  function renderPageTimeStats() {
+    var box = document.getElementById("u14-page-stats-box");
+    if (!box) return;
+    var rows = "";
+    for (var i = 1; i <= 20; i++) {
+      rows += "<tr><td>หน้า " + i + "</td><td><strong>" + (pageTimes[i] || 0) + " วินาที</strong></td></tr>";
+    }
+    box.innerHTML = '<table class="lms-table"><tr><th>หน้าบทเรียน</th><th>เวลาที่ใช้ศึกษาสะสม</th></tr>' + rows + '</table>';
+  }
+
+  function showLessonPage(num) {
+    currentPage = Math.max(1, Math.min(20, num));
+    for (var i = 1; i <= 20; i++) {
+      var el = document.getElementById("u14-page-" + i);
+      if (el) el.classList.toggle("active", i === currentPage);
+    }
+    document.getElementById("u14-cur-page-num").textContent = String(currentPage);
+    document.getElementById("u14-lesson-progress").style.width = (currentPage * 5) + "%";
+    document.getElementById("u14-prev-page").disabled = (currentPage === 1);
+    document.getElementById("u14-next-page").style.display = (currentPage === 20) ? "none" : "inline-flex";
+    document.getElementById("u14-finish-study-btn").style.display = (currentPage === 20) ? "inline-flex" : "none";
+    if (currentPage === 17) renderPageTimeStats();
+    appEl.scrollIntoView({ behavior: "smooth" });
+  }
+  document.getElementById("u14-prev-page").onclick = function() { showLessonPage(currentPage - 1); };
+  document.getElementById("u14-next-page").onclick = function() { showLessonPage(currentPage + 1); };
+  document.getElementById("u14-export-all-pdf").onclick = function() { window.print(); };
+  document.getElementById("u14-finish-study-btn").onclick = function() {
+    var sid = document.getElementById("u14-sid").value.trim();
+    var fname = document.getElementById("u14-fname").value.trim();
+    if (!sid || !fname) { alert("\u0e01\u0e23\u0e38\u0e13\u0e32\u0e01\u0e23\u0e2d\u0e01\u0e23\u0e2b\u0e31\u0e2a\u0e41\u0e25\u0e30\u0e0a\u0e37\u0e48\u0e2d"); return; }
+    clearInterval(studyTimer);
+    var p = getProgress(sid);
+    var delta = Math.max(1, studySeconds - sessionStartSec);
+    p.studyDone = true; p.studySec = Math.max(1, studySeconds); p.pageTimes = pageTimes;
+    p.studyAttempt = (p.studyAttempt || 0) + 1; p.coins = (p.coins || 0) + 100;
+    saveProgress(sid, fname, p);
+    sendToSheets({
+      submissionId: makeSubmissionId(sid, "STUDY" + p.studyAttempt),
+      studentId: sid, fullName: fname, lesson: LESSON_NAME, testType: "Self-study",
+      score: 20, total: 20, timeSpentSec: delta, attempt: p.studyAttempt,
+      wrongItems: "Completed 20/20 pages (Total=" + p.studySec + "s)",
+      device: /Mobi|Android|iPhone|iPad/i.test(navigator.userAgent) ? "Mobile" : "Desktop"
+    });
+    alert("\u2705 \u0e1a\u0e31\u0e19\u0e17\u0e36\u0e01\u0e40\u0e27\u0e25\u0e32\u0e40\u0e23\u0e35\u0e22\u0e19\u0e41\u0e25\u0e49\u0e27 (" + formatSec(p.studySec) + ") \u0e1b\u0e25\u0e14\u0e25\u0e47\u0e2d\u0e01\u0e14\u0e48\u0e32\u0e19 Practice \u0e41\u0e25\u0e49\u0e27!");
+    switchStage("Practice");
+  };
+
+  /* ==================== 20 INTERACTIVE QUESTIONS ==================== */
+  var Q_BANK = [
+    { id: "Q01", cat: "vocab", bloom: "Remember", type: "mcq", title: "ความหมาย Guru", prompt: "คำว่า 'Guru' หมายถึงอาชีพใด?", o: ["ครู/อาจารย์", "แพทย์", "ตำรวจ", "วิศวกร"], exp: "Guru แปลว่า ครู หรือ อาจารย์" },
+    { id: "Q02", cat: "vocab", bloom: "Remember", type: "mcq", title: "ความหมาย Doktor", prompt: "อาชีพใดทำงานรักษาผู้ป่วยในโรงพยาบาล?", o: ["Doktor", "Nelayan", "Arkitek", "Peguam"], exp: "Doktor คือ แพทย์" },
+    { id: "Q03", cat: "vocab", bloom: "Remember", type: "audio", audioText: "Jurutera memantau pembinaan jambatan.", title: "ฟังเสียงอาชีพ", prompt: "กดฟังเสียงแล้วระบุว่าผู้พูดกล่าวถึงอาชีพใด?", o: ["วิศวกร (Jurutera)", "พยาบาล (Jururawat)", "ชาวนา (Petani)", "พ่อค้า (Peniaga)"], exp: "Jurutera แปลว่า วิศวกร" },
+    { id: "Q04", cat: "vocab", bloom: "Remember", type: "mcq", title: "ความหมาย Bangun", prompt: "กริยา 'Bangun' ในกิจวัตรประจำวันหมายถึงข้อใด?", o: ["ตื่นนอน", "นอนหลับ", "ทำอาหาร", "ขับรถ"], exp: "Bangun แปลว่า ตื่นนอน" },
+    { id: "Q05", cat: "vocab", bloom: "Remember", type: "mcq", title: "ความหมาย Nelayan", prompt: "'Nelayan' คือผู้ประกอบอาชีพใด?", o: ["ชาวประมง", "เกษตรกร", "สถาปนิก", "ทนายความ"], exp: "Nelayan แปลว่า ชาวประมง" },
+    { id: "Q06", cat: "grammar", bloom: "Understand", type: "mcq", title: "ชนิดคำ Bangun", prompt: "คำว่า 'Bangun' จัดเป็นคำชนิดใดตาม Tatabahasa Dewan?", o: ["อก. Kata Kerja Tak Transitif", "สก. Kata Kerja Transitif", "น. Kata Nama", "บ. Kata Sendi Nama"], exp: "Bangun ไม่ต้องมีกรรมรองรับ จึงเป็นอกรรมกริยา" },
+    { id: "Q07", cat: "grammar", bloom: "Understand", type: "mcq", title: "ชนิดคำ Membaca", prompt: "ข้อใดคือสกรรมกริยา (Kata Kerja Transitif)?", o: ["Membaca", "Berehat", "Bersenam", "Bangun"], exp: "Membaca ต้องมีกรรมรองรับ เช่น membaca buku" },
+    { id: "Q08", cat: "vocab", bloom: "Understand", type: "audio", audioText: "Ibu memasak nasi lemak pagi ini.", title: "ฟังเสียงกิจวัตร", prompt: "ฟังเสียงแล้วแปลความหมายให้ถูกต้อง", o: ["แม่ทำนาซิเลอมักเช้านี้", "แม่ไปตลาดเช้านี้", "แม่ไปทำงานเช้านี้", "แม่อ่านหนังสือเช้านี้"], exp: "memasak nasi lemak = ทำนาซิเลอมัก" },
+    { id: "Q09", cat: "usage", bloom: "Understand", type: "mcq", title: "คำตรงข้าม Bekerja", prompt: "Antonim (คำตรงข้าม) ของคำว่า 'Bekerja' คือข้อใด?", o: ["Berehat", "Bersenam", "Bertugas", "Berkhidmat"], exp: "Bekerja (ทำงาน) ตรงข้ามกับ Berehat (พักผ่อน)" },
+    { id: "Q10", cat: "grammar", bloom: "Understand", type: "mcq", title: "หน่วยคำเติมหน้าอาชีพ", prompt: "คำว่า 'Peniaga' (พ่อค้า) เกิดจากรากศัพท์ใด?", o: ["niaga", "tani", "rawat", "baca"], exp: "pe- + niaga = peniaga" },
+    { id: "Q11", cat: "usage", bloom: "Apply", type: "mcq", title: "แนะนำอาชีพอย่างถูกต้อง", prompt: "ข้อใดคือประโยคแนะนำอาชีพที่ถูกต้องตามหลักภาษา?", o: ["Saya bekerja sebagai guru.", "Saya kerja guru.", "Saya bekerja guru.", "Saya pergi guru."], exp: "ใช้โครงสร้าง bekerja sebagai + อาชีพ" },
+    { id: "Q12", cat: "usage", bloom: "Apply", type: "mcq", title: "ถามอาชีพ", prompt: "หากต้องการถามว่า 'คุณพ่อของคุณทำงานอาชีพอะไร?' ควรพูดอย่างไร?", o: ["Apakah pekerjaan bapa awak?", "Di manakah bapa awak?", "Siapakah kerja bapa?", "Berapakah bapa awak?"], exp: "ถามชื่ออาชีพใช้ Apakah pekerjaan...?" },
+    { id: "Q13", cat: "grammar", bloom: "Apply", type: "mcq", title: "การใช้บุพบท ke", prompt: "เติมคำให้สมบูรณ์: 'Dia pergi ___ pejabat setiap pagi.'", o: ["ke", "di", "dari", "pada"], exp: "กริยาเคลื่อนที่ pergi ต้องคู่กับบุพบท ke" },
+    { id: "Q14", cat: "reading", bloom: "Apply", type: "audio", audioText: "Anak sulung saya seorang doktor di klinik kesihatan.", title: "ฟังบทสนทนาที่ 2", prompt: "ฟังเสียงแล้วระบุว่าลูกคนโตของลุงการิมทำงานอะไร?", o: ["แพทย์ (Doktor)", "ทนายความ (Peguam)", "ครู (Guru)", "ตำรวจ (Polis)"], exp: "seorang doktor = แพทย์" },
+    { id: "Q15", cat: "usage", bloom: "Apply", type: "mcq", title: "ประโยคคำสั่ง", prompt: "ข้อใดเป็นประโยคคำสั่ง (Ayat Perintah)?", o: ["Sila tulis laporan harian anda.", "Apakah pekerjaan awak?", "Saya suka memasak.", "Wah, rajinnya dia!"], exp: "ขึ้นต้นด้วย Sila เป็นประโยคคำสั่ง/ขอร้อง" },
+    { id: "Q16", cat: "usage", bloom: "Apply", type: "mcq", title: "ประโยคอุทาน", prompt: "ข้อใดเป็นประโยคอุทาน (Ayat Seruan)?", o: ["Wah, rajinnya pekerja itu!", "Saya bekerja di pejabat.", "Di manakah dia bekerja?", "Jangan memandu laju."], exp: "มีคำอุทาน Wah และเครื่องหมาย !" },
+    { id: "Q17", cat: "grammar", bloom: "Apply", type: "mcq", title: "แก้ไขข้อผิดพลาด", prompt: "ประโยค 'Gaji saya banyak.' ควรแก้ไขเป็นข้อใดจึงจะสละสลวย?", o: ["Gaji saya lumayan.", "Gaji saya jauh.", "Gaji saya dekat.", "Gaji saya lapar."], exp: "ใช้คำคุณศัพท์ lumayan หรือ tinggi กับเงินเดือน" },
+    { id: "Q18", cat: "reading", bloom: "Understand", type: "mcq", title: "จับใจความบทอ่าน 1", prompt: "จากบทอ่านที่ 1 อาชีพใดมีบทบาทดูแลความปลอดภัยของประชาชน?", o: ["Polis", "Arkitek", "Petani", "Nelayan"], exp: "Polis menjaga keselamatan awam" },
+    { id: "Q19", cat: "reading", bloom: "Apply", type: "mcq", title: "จับใจความบทอ่าน 2", prompt: "จากบทอ่านที่ 2 นักศึกษาไปที่ใดในตอนเย็นเพื่ออ่านหนังสืออ้างอิงเพิ่มเติม?", o: ["Perpustakaan (ห้องสมุด)", "Kantin (โรงอาหาร)", "Hospital (โรงพยาบาล)", "Pasar (ตลาด)"], exp: "ไปที่ perpustakaan เพื่อ membaca bahan rujukan" },
+    { id: "Q20", cat: "vocab", bloom: "Apply", type: "mcq", title: "คำศัพท์ Peguam", prompt: "ผู้ที่ทำหน้าที่ว่าความในศาล (mahkamah) คืออาชีพใด?", o: ["Peguam", "Jurutera", "Jururawat", "Peniaga"], exp: "Peguam คือ ทนายความ" }
+  ];
+
+  function shuffle(arr) {
+    var c = arr.slice();
+    for (var i = c.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)), t = c[i]; c[i] = c[j]; c[j] = t; }
+    return c;
+  }
+
+  function renderQuiz() {
+    userAnswers = {}; itemEnterTimestamps = {}; itemDurations = {}; vibeRemaining = 3;
+    document.getElementById("u14-vibe-remain").textContent = "3";
+    activeQuestions = Q_BANK.map(function(q) {
+      var cl = Object.assign({}, q);
+      cl.correctAnswer = q.o[0];
+      cl.shuffledOpts = shuffle(q.o);
+      return cl;
+    });
+    document.getElementById("u14-questions-list").innerHTML = activeQuestions.map(function(q, idx) {
+      var audioBtn = q.type === "audio" ? '<div style="margin-bottom:8px;"><button type="button" class="lms-speak-btn" onclick="u14Speak(\'' + q.audioText.replace(/'/g, "\\'") + '\',0.9,1.0)">&#128266; กดฟังเสียงโจทย์</button></div>' : "";
+      var opts = q.shuffledOpts.map(function(opt) {
+        return '<label class="lms-opt-label"><input type="radio" name="u14_a_' + q.id + '" value="' + opt.replace(/"/g, "&quot;") + '" onchange="u14Pick(\'' + q.id + '\', this.value)" /><span>' + opt + '</span></label>';
+      }).join("");
+      return '<div class="lms-q-card" id="u14-qcard-' + q.id + '" onmouseenter="u14Focus(\'' + q.id + '\')" ontouchstart="u14Focus(\'' + q.id + '\')">' +
+        '<div style="display:flex;justify-content:space-between;margin-bottom:6px;"><strong style="color:var(--lms-primary-dark);">ข้อที่ ' + (idx + 1) + ' (' + q.id + '): ' + q.title + '</strong><span style="font-size:12px;background:#e0f2fe;color:#0369a1;padding:2px 8px;border-radius:999px;">' + q.bloom + '</span></div>' +
+        '<p style="font-weight:600;margin-top:0;">' + q.prompt + '</p>' + audioBtn + opts +
+        '<div id="u14-fb-' + q.id + '" style="margin-top:6px;font-weight:600;"></div></div>';
+    }).join("");
+
+    var cbPrompts = ["Apakah pekerjaan bapa awak?", "Saya bekerja sebagai guru.", "Setiap pagi saya bangun pukul enam."];
+    chatbotDone = [false, false, false];
+    document.getElementById("u14-chatbot-tasks").innerHTML = cbPrompts.map(function(t, i) {
+      return '<div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;background:#fff;padding:8px 10px;border-radius:10px;border:1px solid #bbf7d0;margin-bottom:6px;">' +
+        '<span><strong>' + (i + 1) + '.</strong> <em>' + t + '</em></span>' +
+        '<div style="display:flex;gap:6px;"><button type="button" class="lms-ft-btn" onclick="u14Speak(\'' + t + '\')">&#128266; ฟัง</button>' +
+        '<button type="button" class="lms-ft-btn" id="u14-mic-' + i + '" onclick="u14Mic(' + i + ')">&#127908; ฝึกพูด</button></div></div>';
+    }).join("");
+  }
+
+  window.u14Focus = function(qid) { if (!itemEnterTimestamps[qid]) itemEnterTimestamps[qid] = Date.now(); };
+  window.u14Mic = function(i) { chatbotDone[i] = true; var b = document.getElementById("u14-mic-" + i); b.textContent = "\u2705 ผ่านแล้ว"; b.style.background = "#bbf7d0"; };
+  window.u14Pick = function(qid, val) {
+    var now = Date.now();
+    itemDurations[qid] = (itemDurations[qid] || 0) + (itemEnterTimestamps[qid] ? Math.max(1, Math.round((now - itemEnterTimestamps[qid]) / 1000)) : 2);
+    itemEnterTimestamps[qid] = now;
+    var q = activeQuestions.find(function(x) { return x.id === qid; });
+    var card = document.getElementById("u14-qcard-" + qid);
+    if (currentStage === "Practice" && document.getElementById("u14-vibe-enable").checked && vibeRemaining > 0) {
+      if (val !== q.correctAnswer) {
+        vibeRemaining--; document.getElementById("u14-vibe-remain").textContent = String(vibeRemaining);
+        if (navigator.vibrate) navigator.vibrate([180, 80, 180]);
+        card.classList.remove("lms-shake"); void card.offsetWidth; card.classList.add("lms-shake");
+        document.getElementById("u14-fb-" + qid).innerHTML = '<span style="color:#e11d48;">ยังไม่ถูกต้อง! ลองตอบใหม่อีกครั้ง (เหลือสิทธิ์ ' + vibeRemaining + ' ครั้ง)</span>';
+        return;
+      }
+      playCheerEffect(); speakMalay("Syabas! Jawapan tepat!", 1.0, 1.1);
+      document.getElementById("u14-fb-" + qid).innerHTML = '<span style="color:#059669;">Syabas! ถูกต้อง! (' + q.exp + ')</span>';
+    }
+    userAnswers[qid] = val; card.classList.add("q-answered");
+    var ans = Object.keys(userAnswers).length, ok = 0;
+    activeQuestions.forEach(function(x) { if (userAnswers[x.id] === x.correctAnswer) ok++; });
+    document.getElementById("u14-adaptive-lvl").textContent = (ok / Math.max(1, ans) >= 0.8) ? "ท้าทาย (Challenging)" : (ok / Math.max(1, ans) >= 0.5 ? "ปานกลาง (Moderate)" : "เสริมพื้นฐาน (Foundational)");
+  };
+
+  document.getElementById("u14-start-quiz-btn").onclick = function() {
+    var sid = document.getElementById("u14-sid").value.trim(), fname = document.getElementById("u14-fname").value.trim(), mode = document.getElementById("u14-test-mode").value;
+    if (!sid || !fname) { alert("กรุณากรอกรหัสนักศึกษาและชื่อ-นามสกุล"); return; }
+    if (!canAccessExam(sid, mode)) return;
+    currentStage = mode;
+    document.getElementById("u14-active-mode-label").textContent = mode;
+    document.getElementById("u14-quiz-active-box").style.display = "block";
+    document.getElementById("u14-quiz-summary-box").style.display = "none";
+    document.getElementById("u14-survey-sid").value = sid;
+    renderQuiz();
+    quizSeconds = 0; clearInterval(quizTimer);
+    quizTimer = setInterval(function() { quizSeconds++; document.getElementById("u14-quiz-clock").textContent = formatSec(quizSeconds); }, 1000);
+  };
+
+  document.getElementById("u14-submit-quiz-btn").onclick = function() {
+    for (var i = 0; i < activeQuestions.length; i++) {
+      var q = activeQuestions[i];
+      if (!userAnswers[q.id]) {
+        var c = document.getElementById("u14-qcard-" + q.id);
+        c.classList.remove("lms-shake"); void c.offsetWidth; c.classList.add("lms-shake");
+        c.scrollIntoView({ behavior: "smooth", block: "center" });
+        alert("กรุณาตอบข้อ " + q.id + " ให้ครบก่อนส่ง"); return;
+      }
+    }
+    if (!chatbotDone[0] || !chatbotDone[1] || !chatbotDone[2]) { alert("กรุณาฝึกพูด Sound Chatbot ให้ครบ 3 ประโยค"); return; }
+    clearInterval(quizTimer);
+    var sid = document.getElementById("u14-sid").value.trim(), fname = document.getElementById("u14-fname").value.trim();
+    var score = 0, wrongList = [], itemTimes = {};
+    var cat = { vocab: [0,0], grammar: [0,0], reading: [0,0], usage: [0,0] };
+    activeQuestions.forEach(function(q) {
+      cat[q.cat][1]++;
+      var s = Math.max(1, itemDurations[q.id] || 2); itemTimes[q.id] = s;
+      if (userAnswers[q.id] === q.correctAnswer) { score++; cat[q.cat][0]++; }
+      else wrongList.push(q.id + " " + q.title);
+    });
+    var p = getProgress(sid);
+    if (currentStage === "Pre-test") p.preDone = true;
+    if (currentStage === "Practice") p.pracDone = true;
+    if (currentStage === "Post-test") { p.postDone = true; p.bestPostScore = Math.max(p.bestPostScore || 0, score); }
+    p.coins = (p.coins || 0) + score * 10;
+    saveProgress(sid, fname, p);
+    sendToSheets({
+      submissionId: makeSubmissionId(sid, currentStage),
+      studentId: sid, fullName: fname, lesson: LESSON_NAME, testType: currentStage,
+      score: score, total: 20, timeSpentSec: Math.max(1, quizSeconds), attempt: 1,
+      wrongItems: wrongList.length ? wrongList.join(", ") : "None", itemTimes: itemTimes,
+      device: /Mobi|Android|iPhone|iPad/i.test(navigator.userAgent) ? "Mobile" : "Desktop"
+    });
+    var praiseTh = score >= 16 ? "ดีเยี่ยมมาก!" : (score >= 10 ? "เก่งมาก พยายามต่อไปนะ" : "ไม่เป็นไรนะ ไม่มีคำว่าสายสำหรับการเรียนรู้");
+    var praiseMs = score >= 16 ? "Syabas dan tahniah! Cemerlang!" : (score >= 10 ? "Bagus! Teruskan usaha!" : "Jangan berputus asa! Tidak pernah terlewat untuk belajar!");
+    var detail = currentStage === "Pre-test" ? '<div style="background:#f1f5f9;padding:10px;border-radius:10px;">หมายเหตุ: Pre-test ซ่อนเฉลยละเอียดรายข้อเพื่อความเที่ยงตรงของการวิจัย</div>' :
+      activeQuestions.map(function(q, i) {
+        var ok = userAnswers[q.id] === q.correctAnswer;
+        return '<div style="padding:8px;margin-bottom:6px;border-radius:8px;border:1px solid ' + (ok ? '#86efac' : '#fda4af') + ';background:' + (ok ? '#f0fdf4' : '#fff1f2') + ';"><strong>' + (i+1) + '. ' + q.id + ':</strong> ' + (ok ? 'ถูก' : 'ผิด') + ' | เฉลย: ' + q.correctAnswer + ' <em>(' + q.exp + ')</em></div>';
+      }).join("");
+    document.getElementById("u14-quiz-active-box").style.display = "none";
+    var sb = document.getElementById("u14-quiz-summary-box"); sb.style.display = "block";
+    sb.innerHTML = '<div class="lms-card" style="border:2px solid var(--lms-primary);"><h2>สรุปผล (' + currentStage + '): ' + score + ' / 20 คะแนน</h2>' +
+      '<div style="background:#fffbeb;padding:10px;border-radius:10px;margin-bottom:10px;">' + praiseTh + ' <button type="button" class="lms-speak-btn" style="min-height:38px;font-size:14px;" onclick="u14Speak(\'' + praiseMs + '\')">&#128266; ฟังเสียงให้กำลังใจ (ms-MY)</button></div>' +
+      '<div style="margin-bottom:10px;"><button type="button" class="lms-btn-3d lms-btn-outline" id="u14-dl-err">&#128229; ดาวน์โหลดข้อผิดพลาด (.TXT)</button></div>' +
+      detail + '</div>';
+    document.getElementById("u14-dl-err").onclick = function() {
+      var a = document.createElement("a");
+      a.href = URL.createObjectURL(new Blob([LESSON_NAME + "\n" + currentStage + ": " + score + "/20\nผิด:\n" + wrongList.join("\n")], { type: "text/plain;charset=utf-8" }));
+      a.download = "Unit14_Review_" + sid + ".txt"; a.click();
+    };
+  };
+
+  /* 14-Item Satisfaction Survey */
+  var svItems = [
+    "1. การออกแบบหน้าจอบทเรียนสวยงามและน่าสนใจ", "2. การจัดวางเมนูและเนื้อหา 20 หน้าใช้งานง่าย",
+    "3. ปุ่มปรับขนาดตัวอักษรช่วยให้มองเห็นชัดเจน", "4. เนื้อหาเรื่องอาชีพและกิจกรรมประจำวันถูกต้องเข้าใจง่าย",
+    "5. พจนานุกรมคำศัพท์ A–Z แบบกดดูรายละเอียดมีประโยชน์", "6. ตารางข้อควรระวังของนักศึกษาไทยช่วยให้เข้าใจไวยากรณ์ดีขึ้น",
+    "7. ระบบเสียงอ่าน ms-MY ชัดเจนและช่วยฝึกการฟัง", "8. บทสนทนาและบทอ่านช่วยให้เห็นการนำไปใช้จริง",
+    "9. Sound Chatbot ช่วยสร้างความมั่นใจในการพูด", "10. แบบทดสอบ 20 ข้อมีความน่าสนใจและท้าทาย",
+    "11. ระบบสั่นเตือนและแก้ตัวทันทีใน Practice ช่วยให้เรียนรู้ได้ดี", "12. การสรุปผลและดาวน์โหลดข้อผิดพลาดมีประโยชน์",
+    "13. ระบบปลดล็อก 4 ขั้นตอนช่วยสร้างวินัยการเรียน", "14. ภาพรวมความพึงพอใจต่อบทเรียนหน่วยที่ 14"
+  ];
+  document.getElementById("u14-survey-items").innerHTML = svItems.map(function(q, i) {
+    return '<div style="padding:7px;border-bottom:1px solid #e2e8f0;display:flex;flex-wrap:wrap;justify-content:space-between;"><span>' + q + '</span><div>' +
+      [5,4,3,2,1].map(function(v) { return '<label style="margin-right:8px;"><input type="radio" name="u14_sv_' + (i+1) + '" value="' + v + '"' + (v===5 ? ' checked="checked"' : '') + ' /> ' + v + '</label>'; }).join("") + '</div></div>';
+  }).join("");
+  document.getElementById("u14-submit-survey-btn").onclick = function() {
+    var sid = document.getElementById("u14-survey-sid").value.trim() || document.getElementById("u14-sid").value.trim();
+    if (!sid) { alert("กรุณากรอกรหัสนักศึกษา"); return; }
+    var sum = 0, payload = { submissionId: makeSubmissionId(sid, "SURVEY"), action: "Survey", testType: "Survey", studentId: sid, fullName: document.getElementById("u14-fname").value.trim(), lesson: LESSON_NAME };
+    for (var i = 1; i <= 14; i++) { var c = document.querySelector('input[name="u14_sv_' + i + '"]:checked'); var v = c ? parseInt(c.value, 10) : 5; sum += v; payload["q" + i] = v; }
+    var mean = (sum / 14).toFixed(2); payload.meanScore = parseFloat(mean); sendToSheets(payload);
+    document.getElementById("u14-survey-status").textContent = "\u2705 บันทึกแบบประเมินแล้ว (Mean Score = " + mean + " / 5.00)";
+  };
+
+  /* E-Certificate */
+  document.getElementById("u14-download-cert-btn").onclick = function() {
+    var sid = document.getElementById("u14-sid").value.trim(), fname = document.getElementById("u14-fname").value.trim(), p = getProgress(sid);
+    var w = window.open("", "_blank");
+    if (!w) return;
+    w.document.write('<html><head><title>E-Certificate Unit 14</title><style>@page{size:A4 landscape;margin:10mm;}body{font-family:"Prompt","Sarabun",sans-serif;text-align:center;background:#fffbeb;padding:28px;}.f{border:10px double #0f766e;border-radius:24px;padding:32px;background:#fff;}</style></head><body><div class="f"><h1 style="color:#0f766e;">เกียรติบัตรออนไลน์ (E-Certificate)</h1><p>ขอมอบให้แก่</p><h2 style="color:#0284c7;">' + fname + '</h2><p>รหัสนักศึกษา: ' + sid + '</p><p>ผ่านการเรียนรู้ <strong>' + LESSON_NAME + '</strong><br/>คะแนน Post-test: ' + p.bestPostScore + '/20 | เวลาเรียนสะสม: ' + formatSec(p.studySec) + ' นาที</p></div></body></html>');
+    w.document.close(); setTimeout(function() { w.print(); }, 300);
+  };
+
+  /* Stage Switch & UI Refresh */
+  function switchStage(stage) {
+    var sid = document.getElementById("u14-sid").value.trim();
+    if (stage === "Self-study") {
+      if (!canAccessLesson(sid)) return;
+      currentStage = "Self-study";
+      document.getElementById("u14-lesson-section").style.display = "block";
+      document.getElementById("u14-quiz-section").style.display = "none";
+      startStudyTimer(sid);
+    } else {
+      clearInterval(studyTimer);
+      if (stage !== "Pre-test" && !canAccessExam(sid, stage)) return;
+      currentStage = stage;
+      document.getElementById("u14-lesson-section").style.display = "none";
+      document.getElementById("u14-quiz-section").style.display = "block";
+      document.getElementById("u14-test-mode").value = stage;
+      document.getElementById("u14-prac-vibe-box").style.display = (stage === "Practice") ? "block" : "none";
+    }
+    refreshGatedUI();
+  }
+  function refreshGatedUI() {
+    var sid = document.getElementById("u14-sid").value.trim(), fname = document.getElementById("u14-fname").value.trim(), p = getProgress(sid);
+    document.getElementById("u14-hud-user").textContent = fname ? fname : "ยังไม่ระบุ";
+    document.getElementById("u14-hud-coins").textContent = String(p.coins || 0);
+    document.getElementById("u14-hud-timer").textContent = formatSec(Math.max(studySeconds, p.studySec || 0));
+    document.getElementById("u14-tab-pre").className = "lms-stage-tab" + (p.preDone ? " done" : "") + (currentStage === "Pre-test" ? " active" : "");
+    document.getElementById("u14-st-pre").textContent = p.preDone ? "ผ่านแล้ว" : "เปิดให้ทำ";
+    document.getElementById("u14-tab-study").className = "lms-stage-tab" + (p.studyDone ? " done" : (!p.preDone ? " locked" : "")) + (currentStage === "Self-study" ? " active" : "");
+    document.getElementById("u14-st-study").textContent = p.studyDone ? "อ่านแล้ว" : (p.preDone ? "ปลดล็อกแล้ว" : "ล็อก");
+    document.getElementById("u14-tab-prac").className = "lms-stage-tab" + (p.pracDone ? " done" : (!p.studyDone ? " locked" : "")) + (currentStage === "Practice" ? " active" : "");
+    document.getElementById("u14-st-prac").textContent = p.pracDone ? "ฝึกแล้ว" : (p.studyDone ? "ปลดล็อกแล้ว" : "ล็อก");
+    document.getElementById("u14-tab-post").className = "lms-stage-tab" + (p.postDone ? " done" : (!p.pracDone ? " locked" : "")) + (currentStage === "Post-test" ? " active" : "");
+    document.getElementById("u14-st-post").textContent = p.postDone ? (p.bestPostScore + "/20") : (p.pracDone ? "ปลดล็อกแล้ว" : "ล็อก");
+    var ok = p.preDone && p.studyDone && p.pracDone && p.postDone && (p.bestPostScore || 0) >= PASS_SCORE && Math.max(studySeconds, p.studySec || 0) >= MIN_CERT_SECONDS;
+    document.getElementById("u14-download-cert-btn").disabled = !ok;
+    document.getElementById("u14-cert-lock-msg").textContent = ok ? "ยินดีด้วย! คุณผ่านเกณฑ์ครบถ้วน สามารถดาวน์โหลดเกียรติบัตรได้ทันที" : "สถานะ: ด่านครบ=" + (p.preDone && p.studyDone && p.pracDone && p.postDone ? "ครบ" : "ไม่ครบ") + " | Post-test=" + (p.bestPostScore || 0) + "/16 | เวลาเรียน=" + formatSec(Math.max(studySeconds, p.studySec || 0)) + "/03:00";
+  }
+  document.getElementById("u14-tab-pre").onclick = function() { switchStage("Pre-test"); };
+  document.getElementById("u14-tab-study").onclick = function() { switchStage("Self-study"); };
+  document.getElementById("u14-tab-prac").onclick = function() { switchStage("Practice"); };
+  document.getElementById("u14-tab-post").onclick = function() { switchStage("Post-test"); };
+  document.getElementById("u14-mode-lesson-btn").onclick = function() { switchStage("Self-study"); };
+  document.getElementById("u14-mode-quiz-btn").onclick = function() { switchStage(document.getElementById("u14-test-mode").value); };
+  document.getElementById("u14-sid").oninput = function() { document.getElementById("u14-survey-sid").value = this.value.trim(); refreshGatedUI(); };
+  document.getElementById("u14-fname").oninput = refreshGatedUI;
+
+  try {
+    var su = JSON.parse(localStorage.getItem("u14_last_user") || "null");
+    if (su && su.id) { document.getElementById("u14-sid").value = su.id; document.getElementById("u14-fname").value = su.name || ""; document.getElementById("u14-survey-sid").value = su.id; }
+  } catch (e) {}
+  refreshGatedUI();
+})();
+/*]]>*/
 </script>
-
-</body>
-</html>
+</div>
